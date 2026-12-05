@@ -23,6 +23,7 @@ export const tools: Tool[] = [
   { path: '/code', title: '密码机', description: '通过主密码与助记符，生成对应的密码。', group: '开发与文本', icon: 'lock', layout: 'form' },
   { path: '/imagecompress', title: '图片压缩', description: '等比缩小图片，导出 PNG、JPG 或 WEBP。图片仅在本机处理。', group: '图片与分享', icon: 'image', layout: 'cards' },
   { path: '/qrcode', title: '二维码生成', description: '根据文本、网址、WiFi 或联系人信息生成二维码。', group: '图片与分享', icon: 'qr', layout: 'cards' },
+  { path: '/datecalc', title: '日期计算器', description: '推算日期，查看距今天数，或计算两个日期之间相差多少天。', group: '日常计算', icon: 'calendar', layout: 'cards' },
   { path: '/kcal', title: '大卡计算', description: '根据包装上的能量与重量，换算实际摄入大卡。', group: '日常计算', icon: 'flame', layout: 'form' },
   { path: '/pricecalc', title: '比价计算机', description: '计算商品单价，保存记录并比较价格。', group: '日常计算', icon: 'calculator', layout: 'cards' },
   { path: '/lottery', title: '彩票选号机', description: '随机生成彩票号码，保存选号记录。', group: '日常计算', icon: 'ticket', layout: 'cards' },

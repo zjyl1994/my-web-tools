@@ -1,0 +1,54 @@
+.datecalc { container-type: inline-size; }
+.datecalc-today { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; color: var(--ui-text-muted); font-size: .875rem; }
+.datecalc-today svg { width: 17px; height: 17px; color: var(--ui-accent); }
+.datecalc-today time { color: var(--ui-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.datecalc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.datecalc-grid > .ui-card { display: flex; flex-direction: column; min-width: 0; }
+.datecalc-grid .ui-card__header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; min-height: 60px; padding-block: 8px; }
+.datecalc-grid h2 { margin: 0; font-size: 1rem; font-weight: 650; }
+.datecalc-grid .ui-card__body { display: grid; gap: 16px; flex: 1; align-content: start; grid-template-rows: auto 1fr; }
+
+.datecalc-shift-fields, .datecalc-interval-fields { display: grid; gap: 12px; }
+.datecalc-field, .datecalc-date-entry { min-width: 0; }
+.datecalc-field-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.datecalc-field .ui-control, .datecalc-field-row .ui-button { min-height: 44px; }
+.datecalc-field .ui-label { margin-bottom: 6px; }
+.datecalc-field .ui-helper-text, .datecalc-error { margin: 6px 0 0; }
+.datecalc-error { color: var(--ui-danger); font-size: .8125rem; }
+.datecalc-offset-row select { width: 4.5rem; }
+
+.datecalc-date-entry { position: relative; }
+.datecalc-date-entry:only-child { grid-column: 1 / -1; }
+.datecalc-date-entry > .ui-control { padding-inline-end: 2.9rem; font-variant-numeric: tabular-nums; }
+.datecalc-picker { position: absolute; inset: 1px 1px 1px auto; width: 42px; display: grid; place-items: center; border-radius: var(--ui-radius-control); color: var(--ui-text-muted); }
+.datecalc-picker:hover, .datecalc-picker:focus-within { background: var(--ui-accent-soft); color: var(--ui-accent); }
+.datecalc-picker:has(:focus-visible) { outline: 2px solid var(--ui-accent); }
+.datecalc-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.datecalc-picker input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; margin: 0; padding: 0; cursor: pointer; }
+
+.datecalc-result { display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 8px 12px; justify-content: space-between; padding: 12px 14px; border-radius: var(--ui-radius-control); background: var(--ui-surface-soft); min-height: 102px; }
+.datecalc-result-content { min-width: 0; }
+.datecalc-shift .datecalc-result { background: var(--ui-accent-soft); }
+.datecalc-result-label, .datecalc-result-caption, .datecalc-result-placeholder { color: var(--ui-text-muted); font-size: .8125rem; }
+.datecalc-result-placeholder { margin-top: 4px; }
+.datecalc-result-main { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; font-size: .875rem; }
+.datecalc-result-main strong { font-variant-numeric: tabular-nums; font-size: 1.4rem; font-weight: 650; overflow-wrap: anywhere; }
+.datecalc-shift .datecalc-result-main strong { color: var(--ui-accent); font-size: clamp(1.35rem, 5cqi, 1.85rem); }
+.datecalc-result .datecalc-copy { flex-shrink: 0; width: 36px; min-height: 36px; padding: 0; border-color: transparent; background: transparent; color: var(--ui-text-muted); }
+.datecalc-result .datecalc-copy:is(:hover, :focus-visible) { background: var(--ui-surface-strong); color: var(--ui-accent); }
+.datecalc-copy svg { width: 17px; height: 17px; }
+
+@container (min-width: 830px) {
+  .datecalc-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .datecalc-shift { grid-column: 1 / -1; }
+  .datecalc-shift .ui-card__body { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto; gap: 20px; }
+  .datecalc-shift-fields, .datecalc-interval-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .datecalc-shift .datecalc-result { padding-inline: 18px; }
+}
+
+@media (pointer: coarse) {
+  .datecalc-grid .ui-button { min-height: 44px; }
+  .datecalc-result .datecalc-copy { width: 44px; min-height: 44px; }
+  .datecalc-field .ui-control { font-size: 1rem; }
+}

@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui';
+import ToolIcon from '@/components/layout/tool-icon';
 import { useCopy } from '@/hooks/use-basic';
 
 type CopyButtonProps = {
@@ -9,6 +10,7 @@ type CopyButtonProps = {
   className?: string;
   variant?: 'light' | 'primary' | 'danger';
   disabled?: boolean;
+  iconOnly?: boolean;
 };
 
 export default function CopyButton({
@@ -19,14 +21,17 @@ export default function CopyButton({
   className,
   variant,
   disabled,
+  iconOnly = false,
 }: CopyButtonProps) {
   const { copy, copied } = useCopy(text);
-  const name = ariaLabel ? (copied ? `${ariaLabel}，已复制` : ariaLabel) : undefined;
+  const name = ariaLabel || (iconOnly ? label : undefined);
+  const accessibleName = name && copied ? `${name}，${copiedLabel}` : name;
 
   return (
     <>
-      <Button className={className} variant={variant} disabled={disabled} onClick={copy} aria-label={name}>
-        {copied ? copiedLabel : label}
+      <Button className={className} variant={variant} disabled={disabled} onClick={copy}
+        aria-label={accessibleName} title={iconOnly ? accessibleName : undefined}>
+        {iconOnly ? <ToolIcon name={copied ? 'check' : 'copy'} /> : (copied ? copiedLabel : label)}
       </Button>
       <span className="app-visually-hidden" role="status">{copied ? `${label}成功，已复制到剪贴板` : ''}</span>
     </>

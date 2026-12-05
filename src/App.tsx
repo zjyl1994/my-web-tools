@@ -18,6 +18,7 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 const TimestampPage = lazy(() => import('./pages/timestamp'));
+const DateCalcPage = lazy(() => import('./pages/datecalc'));
 const RandomPage = lazy(() => import('./pages/random'));
 const UuidPage = lazy(() => import('./pages/uuid'));
 const ComparePage = lazy(() => import('./pages/compare'));
@@ -158,6 +159,7 @@ function App() {
                   <Routes>
                     <Route path="/" element={<FrontPage />} />
                     <Route path="/timestamp" element={<TimestampPage />} />
+                    <Route path="/datecalc" element={<DateCalcPage />} />
                     <Route path="/random" element={<RandomPage />} />
                     <Route path="/uuid" element={<UuidPage />} />
                     <Route path="/compare" element={<ComparePage />} />
