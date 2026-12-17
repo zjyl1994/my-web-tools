@@ -68,7 +68,7 @@ export default function RandomPage() {
             <Button aria-pressed={mode === 'string'} variant={mode === 'string' ? 'primary' : 'light'} onClick={() => { setMode('string'); setError(''); }}>随机字符串</Button>
           </ButtonToolbar>
         </fieldset>
-        <div className="generator-settings">
+        <div className={`generator-settings generator-settings--${mode}`}>
           {mode === 'number' ? <>
             <Form.Group>
               <Form.Label htmlFor="random-min">最小值（含）</Form.Label>

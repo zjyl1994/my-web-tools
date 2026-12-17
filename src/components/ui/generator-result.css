@@ -2,6 +2,7 @@
 .generator-mode, .generator-characters { border: 0; padding: 0; margin: 0 0 24px; }
 .generator-mode legend, .generator-characters legend { font-size: .8125rem; font-weight: 500; margin-bottom: 8px; }
 .generator-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.generator-settings--string { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .generator-settings .ui-form-group { margin: 0 0 16px; }
 .generator-settings--uuid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
 .generator-settings--uuid .ui-form-group { width: 240px; max-width: 100%; margin: 0; }
@@ -19,7 +20,7 @@
 .generator-result .generator-result-text { background: var(--ui-surface-soft); color: var(--ui-text); line-height: 1.8; overflow-x: auto; }
 .generator-result-actions { justify-content: space-between; margin-top: 12px; }
 @media (max-width: 540px) {
-  .generator-settings { grid-template-columns: 1fr; gap: 0; }
+  .generator-settings, .generator-settings--string { grid-template-columns: 1fr; gap: 0; }
   .generator-characters label { min-height: 36px; }
 }
 @media (pointer: coarse) {

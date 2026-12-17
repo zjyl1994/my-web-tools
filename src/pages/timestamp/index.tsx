@@ -10,7 +10,7 @@ import './style.css';
 function CopyValue({ id, label, value, placeholder = '等待输入' }: { id: string; label: string; value: string; placeholder?: string }) {
   return <div className="timestamp-output">
     <Form.Label htmlFor={id}>{label}</Form.Label>
-    <ControlGroup end={<CopyButton text={value} disabled={!value} ariaLabel={`复制${label}`} />}>
+    <ControlGroup end={<CopyButton text={value} disabled={!value} label={`复制${label}`} ariaLabel={`复制${label}`} iconOnly className="timestamp-copy-button" />}>
       <Form.Control id={id} className="font-monospace" value={value} placeholder={placeholder} readOnly />
     </ControlGroup>
   </div>;

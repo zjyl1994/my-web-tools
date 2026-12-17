@@ -29,6 +29,8 @@
 .timestamp-current-values .ui-button:focus-visible { border-color: var(--ui-border); background: var(--ui-surface-soft); color: var(--ui-text); }
 .timestamp-current-values .ui-button svg { width: 16px; height: 16px; }
 .timestamp-current-desktop { grid-area: values; justify-self: end; }
+.timestamp-copy-button { min-width: 2.65rem; padding: 0 .6rem; }
+.timestamp-copy-button svg { width: 16px; height: 16px; }
 .timestamp-current-mobile { display: none; }
 .timestamp-converters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
 .timestamp-converters > .ui-card { min-width: 0; }
