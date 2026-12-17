@@ -42,18 +42,32 @@ export default function TimestampPage() {
   return (
     <div className="timestamp-page">
       <div className="timestamp-current">
-        <div><span className="ui-helper-text">当前时间</span><div className="timestamp-live font-monospace">{formatDatetime(now, zone).slice(0, -4)}</div></div>
+        <div className="timestamp-current-main">
+          <div className="timestamp-current-heading">
+            <span className="ui-helper-text">当前时间</span>
+            <div className="timestamp-zone-switch" role="group" aria-label="转换时区">
+              <span
+                className={`timestamp-zone-switch__label${zone === 'local' ? ' is-active' : ''}`}
+                title={`本地时区 · ${localZone}`}
+              >本地</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={zone === 'utc'}
+                aria-label={`切换转换时区，当前：${zone === 'utc' ? 'UTC' : `本地时区（${localZone}）`}`}
+                title={`Unix 时间戳本身不带时区；点击切换为${zone === 'utc' ? '本地时区' : 'UTC'}`}
+                className="timestamp-zone-switch__control"
+                onClick={() => setZone(zone === 'utc' ? 'local' : 'utc')}
+              >
+                <span className="timestamp-zone-switch__thumb" aria-hidden="true" />
+              </button>
+              <span className={`timestamp-zone-switch__label${zone === 'utc' ? ' is-active' : ''}`}>UTC</span>
+            </div>
+          </div>
+          <div className="timestamp-live font-monospace">{formatDatetime(now, zone).slice(0, -4)}</div>
+        </div>
         <div className="timestamp-current-desktop">{currentValues}</div>
         <details className="timestamp-current-mobile"><summary>复制时间戳</summary>{currentValues}</details>
-      </div>
-      <div className="timestamp-zone">
-        <ControlGroup label="转换时区" htmlFor="timestamp-zone" compact>
-          <select id="timestamp-zone" className="ui-control" value={zone} onChange={(event) => setZone(event.target.value as TimeZone)}>
-            <option value="local">本地时区 · {localZone}</option>
-            <option value="utc">UTC · 协调世界时</option>
-          </select>
-        </ControlGroup>
-        <span className="ui-helper-text">Unix 时间戳本身不带时区</span>
       </div>
       <div className="timestamp-converters">
         <Card>
@@ -89,7 +103,7 @@ export default function TimestampPage() {
           </Card.Body>
         </Card>
       </div>
-      <p className="timestamp-note ui-helper-text">未注明时区的日期按所选时区解析；带 Z 或 ±HH:mm 的 ISO 日期使用自身时区。秒时间戳向下取整，毫秒时间戳保留完整精度。</p>
+      <p className="timestamp-note ui-helper-text">当前本地时区为 {localZone}。Unix 时间戳本身不带时区；未注明时区的日期按所选时区解析，带 Z 或 ±HH:mm 的 ISO 日期使用自身时区。秒时间戳向下取整，毫秒时间戳保留完整精度。</p>
     </div>
   );
 }
