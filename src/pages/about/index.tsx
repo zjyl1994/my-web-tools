@@ -1,4 +1,3 @@
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import ToolIcon from '@/components/layout/tool-icon';
 import { tools } from '@/components/layout/tools';
@@ -9,8 +8,20 @@ import './style.css';
 
 const installHelp = '请在浏览器菜单中选择「安装应用」，或在 Safari 的分享菜单中选择「添加到主屏幕」。';
 
+function formatBuildTime(timestamp: number) {
+    const date = new Date(timestamp);
+    const pad = (value: number) => String(value).padStart(2, '0');
+    const offsetMinutes = -date.getTimezoneOffset();
+    const sign = offsetMinutes >= 0 ? '+' : '-';
+    const absoluteOffset = Math.abs(offsetMinutes);
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} `
+        + `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())} `
+        + `${sign}${pad(Math.floor(absoluteOffset / 60))}:${pad(absoluteOffset % 60)}`;
+}
+
 export default function AboutPage({ install, installed }: ReturnType<typeof usePwaInstall>) {
-    const buildTime = dayjs(__BUILD_TIMESTAMP__);
+    const buildTime = new Date(__BUILD_TIMESTAMP__);
+    const buildTimeText = formatBuildTime(__BUILD_TIMESTAMP__);
     const [pending, setPending] = useState<'install' | 'update' | null>(null);
     const [status, setStatus] = useState('');
 
@@ -72,7 +83,7 @@ export default function AboutPage({ install, installed }: ReturnType<typeof useP
             <h2 id="about-build-title">构建信息</h2>
             <dl className="about-facts">
                 <div><dt>工具数量</dt><dd>{tools.length}</dd></div>
-                <div><dt>构建时间</dt><dd><time dateTime={buildTime.toISOString()}>{buildTime.format('YYYY-MM-DD HH:mm:ss Z')}</time></dd></div>
+                <div><dt>构建时间</dt><dd><time dateTime={buildTime.toISOString()}>{buildTimeText}</time></dd></div>
             </dl>
         </section>
         <footer className="about-footer">

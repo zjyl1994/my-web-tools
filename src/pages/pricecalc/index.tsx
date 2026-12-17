@@ -5,6 +5,7 @@ import { Button, Card, Form, Table } from '@/components/ui';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { numericInput } from '@/utils/numeric-input';
 import { useStoredList } from '@/hooks/use-stored-state';
+import '@/components/layout/records.css';
 
 interface PriceItem {
   price: number;

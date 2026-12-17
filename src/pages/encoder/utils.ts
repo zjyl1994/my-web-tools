@@ -1,5 +1,5 @@
 import { Base64 } from 'js-base64';
-import pako from 'pako';
+import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 
 export const decode_oct_utf8 = (content: string) => {
     const byteArray = content.split('\\').filter(Boolean).map(octal => parseInt(octal, 8));
@@ -9,11 +9,11 @@ export const decode_oct_utf8 = (content: string) => {
 };
 
 export const encode_gzip = (content: string) => {
-    const result = pako.gzip(content);
+    const result = gzipSync(strToU8(content));
     return Base64.fromUint8Array(result);
 }
 
 export const decode_gzip = (content: string) => {
     const result = Base64.toUint8Array(content);
-    return pako.ungzip(result, { to: 'string' });
+    return strFromU8(gunzipSync(result));
 }

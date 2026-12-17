@@ -33,3 +33,7 @@
   .image-compress-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .image-compress-heading { flex-wrap: wrap; }
 }
+
+@media (pointer: coarse) {
+  .image-compress-footer label { min-height: 44px; }
+}

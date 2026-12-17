@@ -2,12 +2,13 @@ import EditorActions from '@/components/ui/editor-actions';
 import { Button, Card, ListGroup } from '@/components/ui';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { showUndoToast } from '@/components/ui/undo-toast';
+import '@/components/layout/records.css';
+import './style.css';
 
 import { useBasic } from '@/hooks/use-basic';
 import { useStoredList } from '@/hooks/use-stored-state';
 import { superLottoGen, markSixGen } from './utils.ts';
 import { useState } from 'react';
-import { uniq } from 'lodash';
 
 const STORAGE_KEY = 'lottery_codes';
 
@@ -22,7 +23,7 @@ const LotteryGen: React.FC = () => {
     const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
     const { value, action } = useBasic(superLottoGen(), '');
 
-    const saveCode = () => setCodeList(prev => uniq([value, ...prev]));
+    const saveCode = () => setCodeList(prev => [...new Set([value, ...prev])]);
 
     const cleanList = () => {
         setCodeList([]);

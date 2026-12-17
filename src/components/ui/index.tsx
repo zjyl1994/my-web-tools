@@ -134,15 +134,7 @@ const InputGroupRoot = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTM
 
 InputGroupRoot.displayName = 'InputGroup';
 
-const InputGroupText = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanElement>>(
-  ({ className, ...props }, ref) => <span ref={ref} className={cn('ui-input-group__text', className)} {...props} />,
-);
-
-InputGroupText.displayName = 'InputGroup.Text';
-
-export const InputGroup = Object.assign(InputGroupRoot, {
-  Text: InputGroupText,
-});
+export const InputGroup = InputGroupRoot;
 
 type TableProps = React.TableHTMLAttributes<HTMLTableElement> & {
   wrapperClassName?: string;

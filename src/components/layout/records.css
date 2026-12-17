@@ -1,0 +1,4 @@
+.records-layout { display: grid; grid-template-columns: minmax(260px, .85fr) minmax(0, 1.35fr); gap: 20px; align-items: start; }
+.records-layout > .ui-card { margin-top: 0; }
+.records-layout .ui-button-group { display: inline-flex; margin-bottom: 8px; }
+@media (max-width: 1180px) { .records-layout { grid-template-columns: 1fr; } }

@@ -1,6 +1,6 @@
 import * as LosslessJSON from 'lossless-json';
 import { Base64 } from 'js-base64';
-import pako from 'pako';
+import { gunzipSync, strFromU8 } from 'fflate';
 import { ActionInputError } from '../../utils/action-error.ts';
 
 export const deepParse = (s: string): unknown => LosslessJSON.parse(s, (_, v) => {
@@ -59,7 +59,7 @@ export const smart_process = (data: string) => {
         if (base64_content !== null) {
             const decodedB64 = Base64.toUint8Array(base64_content);
             try { // 尝试gzip解压，如果能解开就解压，否则就直接使用文本
-                const decompressed = pako.ungzip(decodedB64, { to: 'string' });
+                const decompressed = strFromU8(gunzipSync(decodedB64));
                 x = decompressed;
             } catch {
                 x = new TextDecoder().decode(decodedB64);

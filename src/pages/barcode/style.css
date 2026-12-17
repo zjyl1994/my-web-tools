@@ -1,0 +1,241 @@
+.barcode-page__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.barcode-page__panel,
+.barcode-page__preview {
+    min-width: 0;
+}
+
+.barcode-kind-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.barcode-kind-switcher__item {
+    appearance: none;
+    min-height: 36px;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--ui-control-border);
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-surface-strong);
+    color: var(--ui-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: .8125rem;
+}
+
+.barcode-kind-switcher__item:hover,
+.barcode-kind-switcher__item:focus-visible {
+    border-color: var(--ui-control-border-hover);
+    background: var(--ui-surface-soft);
+    outline: none;
+}
+
+.barcode-kind-switcher__item.is-active {
+    border-color: var(--ui-accent);
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
+    font-weight: 700;
+}
+
+.barcode-helper-text {
+    margin-top: 0.55rem;
+    color: var(--ui-text-muted);
+    font-size: .8125rem;
+}
+
+.barcode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.barcode-grid--controls { align-items: end; }
+
+.barcode-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.35rem;
+    color: var(--ui-text);
+}
+
+.barcode-checkbox input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--ui-accent);
+}
+
+.barcode-preview-shell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    padding: 1rem;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background:
+        linear-gradient(45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%);
+    background-size: 22px 22px;
+    background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+}
+
+.barcode-preview-svg svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    background: #fff;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+}
+
+.barcode-preview-svg {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.barcode-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.85rem;
+    color: var(--ui-text-muted);
+    font-size: 0.8125rem;
+}
+
+.barcode-error-text {
+    margin-top: 0.85rem;
+    color: var(--ui-danger);
+    white-space: pre-wrap;
+}
+
+.barcode-batch-page {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.barcode-batch-header,
+.barcode-batch-heading,
+.barcode-batch-item-footer {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.barcode-batch-header,
+.barcode-batch-item-footer {
+    justify-content: space-between;
+}
+
+.barcode-batch-header,
+.barcode-batch-heading {
+    flex-wrap: wrap;
+}
+
+.barcode-batch-status {
+    color: var(--ui-text-muted);
+    font-size: .8125rem;
+    font-weight: 400;
+}
+
+.barcode-batch-item-footer {
+    margin-top: auto;
+    width: 100%;
+    min-width: 0;
+}
+
+.ui-button.barcode-batch-download {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    flex-shrink: 0;
+    min-width: 2rem;
+    min-height: 2rem;
+    padding: .3rem;
+}
+
+.barcode-batch-download:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+}
+
+.barcode-batch-download svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.barcode-batch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+    gap: 1rem;
+}
+
+.barcode-batch-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .65rem;
+    min-width: 0;
+    padding: .85rem;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+}
+
+.barcode-batch-filename {
+    color: var(--ui-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.barcode-batch-thumbnail {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    cursor: zoom-in;
+}
+
+.barcode-batch-thumbnail:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 3px;
+}
+
+.barcode-batch-thumbnail img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.barcode-batch-expanded {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.barcode-batch-expanded img {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+@media (max-width: 1180px) {
+    .barcode-page__layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 800px) {
+    .barcode-grid { grid-template-columns: 1fr; }
+    .barcode-preview-shell { min-height: 240px; padding: .8rem; }
+}
+@media (pointer: coarse) {
+    .barcode-kind-switcher__item, .barcode-checkbox { min-height: 44px; }
+}

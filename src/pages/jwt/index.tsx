@@ -1,19 +1,28 @@
 import ControlGroup from '@/components/ui/control-group';
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Form, Button, InputGroup } from '@/components/ui';
 import CopyButton from '@/components/ui/copy-button';
 import { Base64 } from 'js-base64';
-
-const JwtDatePicker = lazy(() => import('./date-picker'));
 
 interface JwtField {
     key: string;
     value: string;
 }
 
+function formatDateTimeLocal(date: Date) {
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function createDefaultExpiry() {
+    const expiry = new Date(Date.now() + 3600 * 1000);
+    expiry.setSeconds(0, 0);
+    return expiry;
+}
+
 const JwtPage = () => {
     const [secret, setSecret] = useState('');
-    const [expiresAt, setExpiresAt] = useState<Date>(() => new Date(Date.now() + 3600 * 1000)); // 默认1小时后
+    const [expiresAt, setExpiresAt] = useState<Date>(createDefaultExpiry); // 默认1小时后
     const [fields, setFields] = useState<JwtField[]>([]);
     const [token, setToken] = useState('');
     const [showSecret, setShowSecret] = useState(false);
@@ -73,15 +82,14 @@ const JwtPage = () => {
     }, [secret, expiresAt, fields]);
 
     const toggleShowSecret = () => setShowSecret(!showSecret);
-    const handleExpiresAtChange = (nextDate: Date | null) => {
-        if (!nextDate) {
+    const handleExpiresAtChange = (value: string) => {
+        if (!value) {
             return;
         }
-
+        const nextDate = new Date(value);
         if (Number.isNaN(nextDate.getTime()) || nextDate.getTime() <= Date.now()) {
             return;
         }
-
         setExpiresAt(nextDate);
     };
 
@@ -104,7 +112,7 @@ const JwtPage = () => {
                 }>
                     <Form.Control id="jwt-field-1"
                         type={showSecret ? 'text' : 'password'}
-                        onChange={e => setSecret(e.target.value.trim())}
+                        onChange={e => setSecret(e.target.value)}
                         autoComplete='off'
                     />
                 </ControlGroup>
@@ -112,9 +120,14 @@ const JwtPage = () => {
 
             <Form.Group className="mb-3">
                 <Form.Label htmlFor="jwt-expires-at">过期时间</Form.Label>
-                <Suspense fallback={<Form.Control id="jwt-expires-at" value="" placeholder="加载日期组件中..." readOnly />}>
-                    <JwtDatePicker value={expiresAt} onChange={handleExpiresAtChange} />
-                </Suspense>
+                <Form.Control id="jwt-expires-at"
+                    type="datetime-local"
+                    min={formatDateTimeLocal(new Date())}
+                    step={60}
+                    value={formatDateTimeLocal(expiresAt)}
+                    onChange={e => handleExpiresAtChange(e.target.value)}
+                />
+                <p className="ui-helper-text">过期时间需晚于当前时间。</p>
             </Form.Group>
 
             <Form.Group className="mb-3">

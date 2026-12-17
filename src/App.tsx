@@ -1,11 +1,9 @@
-import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
+import { Component, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { Routes, Route, Link, useLocation } from "react-router-dom";
 
 import FrontPage from '@/pages/frontpage';
-import KcalCalcPage from '@/pages/kcal';
-import AboutPage from '@/pages/about';
 import ToolIcon from '@/components/layout/tool-icon';
 import ToolNavItem from '@/components/layout/tool-nav-item';
 import ToolSearch from '@/components/layout/tool-search';
@@ -27,14 +25,21 @@ const EncoderPage = lazy(() => import('./pages/encoder'));
 const TextProcPage = lazy(() => import('./pages/textproc'));
 const CodeCalcPage = lazy(() => import('./pages/code'));
 const SQLFmtPage = lazy(() => import('./pages/sqlfmt'));
+const KcalCalcPage = lazy(() => import('./pages/kcal'));
 const LotteryPage = lazy(() => import('./pages/lottery'));
 const LazyGoPage = lazy(() => import('./pages/lazygo'));
 const PriceCalcPage = lazy(() => import('./pages/pricecalc'));
 const JwtPage = lazy(() => import('./pages/jwt'));
+const AboutPage = lazy(() => import('./pages/about'));
 const BarcodePage = lazy(() => import('./pages/barcode'));
 const ImageCompressPage = lazy(() => import('./pages/imagecompress'));
 
 const cn = (...values: Array<string | false | null | undefined>) => values.filter(Boolean).join(' ');
+
+function normalizePath(pathname: string) {
+  if (pathname.length <= 1) return pathname;
+  return pathname.replace(/\/+$/, '') || '/';
+}
 
 function PageSkeleton() {
   return (
@@ -47,11 +52,25 @@ function PageSkeleton() {
   );
 }
 
+function NotFoundPage() {
+  return (
+    <section className="notfound-page">
+      <h2>页面未找到</h2>
+      <p className="ui-helper-text">链接可能已失效，或地址输入有误。</p>
+      <Link className="ui-button ui-button--primary" to="/">返回工具总览</Link>
+    </section>
+  );
+}
+
 class PageErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  componentDidCatch(error: unknown, info: ErrorInfo) {
+    console.error(error, info);
   }
 
   render() {
@@ -64,32 +83,46 @@ class PageErrorBoundary extends Component<{ children: ReactNode }, { failed: boo
 
 function App() {
   const location = useLocation();
+  const pathname = normalizePath(location.pathname);
   const pwaInstall = usePwaInstall();
   const [sidebarExpanded, setSidebarExpanded] = useStoredState('layout.sidebarExpanded', window.matchMedia('(min-width: 1181px)').matches);
   const [navOpenPath, setNavOpenPath] = useState<string | null>(null);
   const prefersDark = usePrefersDark();
-  const navOpen = navOpenPath === location.pathname;
-  const currentTool = tools.find((tool) => tool.path === location.pathname);
-  const isHome = location.pathname === '/';
-  const pageTitle = currentTool?.title ?? (isHome ? '工具总览' : '关于工具包');
+  const mainRef = useRef<HTMLElement>(null);
+  const previousPath = useRef(pathname);
+  const navOpen = navOpenPath === pathname;
+  const currentTool = tools.find((tool) => tool.path === pathname);
+  const isHome = pathname === '/';
+  const isAbout = pathname === '/about';
+  const isKnownPath = isHome || isAbout || Boolean(currentTool);
+  const pageTitle = currentTool?.title ?? (isHome ? '工具总览' : isAbout ? '关于工具包' : '页面未找到');
 
   useEffect(() => {
     document.title = `${pageTitle} · ${__SITE__.name}`;
   }, [pageTitle]);
 
-  const navigation = (
+  useLayoutEffect(() => {
+    if (previousPath.current === pathname) {
+      return;
+    }
+    previousPath.current = pathname;
+    window.scrollTo(0, 0);
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pathname]);
+
+  const renderNavigation = (disableTooltips: boolean) => (
     <Tooltip.Provider delay={300}><nav className="tool-navigation" aria-label="工具导航">
-      <ToolNavItem to="/" label="工具总览" icon="home" expanded={sidebarExpanded} />
+      <ToolNavItem to="/" label="工具总览" icon="home" expanded={disableTooltips} />
       {toolGroups.map((group) => (
         <div className="tool-nav-group" role="group" aria-label={group} key={group}>
           <div className="tool-nav-group-label" aria-hidden="true">{group}</div>
           {tools.filter((tool) => tool.group === group).map((tool) => (
-            <ToolNavItem key={tool.path} to={tool.path} label={tool.title} icon={tool.icon} expanded={sidebarExpanded} />
+            <ToolNavItem key={tool.path} to={tool.path} label={tool.title} icon={tool.icon} expanded={disableTooltips} />
           ))}
         </div>
       ))}
       <div className="tool-nav-group">
-        <ToolNavItem to="/about" label="关于工具包" icon="info" expanded={sidebarExpanded} />
+        <ToolNavItem to="/about" label="关于工具包" icon="info" expanded={disableTooltips} />
       </div>
     </nav></Tooltip.Provider>
   );
@@ -104,14 +137,14 @@ function App() {
             <span title={__SITE__.name}>{__SITE__.name}</span>
           </Link>
           <ToolSearch />
-          <button type="button" className="app-nav-toggle" aria-label="打开工具导航" aria-controls="app-mobile-drawer" aria-expanded={navOpen} onClick={() => setNavOpenPath(navOpen ? null : location.pathname)}>
+          <button type="button" className="app-nav-toggle" aria-label="打开工具导航" aria-controls="app-mobile-drawer" aria-expanded={navOpen} onClick={() => setNavOpenPath(navOpen ? null : pathname)}>
             <span className="app-nav-toggle-icon" aria-hidden="true"><span /><span /><span /></span>
           </button>
         </div>
       </header>
       <Dialog.Root
         open={navOpen}
-        onOpenChange={(open) => setNavOpenPath(open ? location.pathname : null)}
+        onOpenChange={(open) => setNavOpenPath(open ? pathname : null)}
       >
         <Dialog.Portal>
           <div className="app-mobile-drawer-layer">
@@ -123,7 +156,7 @@ function App() {
                   <span aria-hidden="true">×</span>
                 </Dialog.Close>
               </div>
-              <div className="app-mobile-drawer__body">{navigation}</div>
+              <div className="app-mobile-drawer__body">{renderNavigation(true)}</div>
             </Dialog.Popup>
           </div>
         </Dialog.Portal>
@@ -140,21 +173,23 @@ function App() {
           >
             <ToolIcon name="sidebar" /><span>{sidebarExpanded ? '收起导航' : '展开导航'}</span>
           </button>
-          {navigation}
+          {renderNavigation(sidebarExpanded)}
         </aside>
-        <main id="main-content" className="app-shell-content" tabIndex={-1}>
+        <main id="main-content" ref={mainRef} className="app-shell-content" tabIndex={-1}>
           <div className={cn(
             'page-shell',
             isHome && 'page-shell--home',
             currentTool && `page-shell--${currentTool.layout}`,
-            location.pathname === '/about' && 'page-shell--about',
+            isAbout && 'page-shell--about',
           )}>
-            {!isHome && <div className="page-heading">
-              <h1>{pageTitle}</h1>
-              {currentTool?.description && <p className="page-heading__description">{currentTool.description}</p>}
-            </div>}
-            <div className={cn('page-workspace', currentTool && `page-workspace--${currentTool.layout}`, location.pathname === '/about' && 'page-workspace--about')}>
-              <PageErrorBoundary key={location.pathname}>
+            {!isHome && (
+              <div className="page-heading">
+                <h1>{isKnownPath ? pageTitle : '页面未找到'}</h1>
+                {currentTool?.description && <p className="page-heading__description">{currentTool.description}</p>}
+              </div>
+            )}
+            <div className={cn('page-workspace', currentTool && `page-workspace--${currentTool.layout}`, isAbout && 'page-workspace--about')}>
+              <PageErrorBoundary key={pathname}>
                 <Suspense fallback={<PageSkeleton />}>
                   <Routes>
                     <Route path="/" element={<FrontPage />} />
@@ -176,6 +211,7 @@ function App() {
                     <Route path="/jwt" element={<JwtPage />} />
                     <Route path="/imagecompress" element={<ImageCompressPage />} />
                     <Route path="/qrcode" element={<BarcodePage />} />
+                    <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </Suspense>
               </PageErrorBoundary>

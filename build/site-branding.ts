@@ -30,7 +30,7 @@ function ico(images: Buffer[]) {
     return Buffer.concat([header, ...images]);
 }
 
-export function siteBranding(config: { name: string; icon: string }): Plugin {
+export function siteBranding(config: { name: string; icon: string; description?: string }): Plugin {
     let root: string;
     let isBuild = false;
     let outputs: Map<string, Buffer>;
@@ -77,8 +77,14 @@ export function siteBranding(config: { name: string; icon: string }): Plugin {
             });
         },
         transformIndexHtml(html) {
-            const title = config.name.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
-            return html.replace('<title></title>', `<title>${title}</title>`);
+            const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
+            const title = escapeHtml(config.name);
+            let nextHtml = html.replace('<title></title>', `<title>${title}</title>`);
+            const description = config.description?.trim();
+            if (description && !nextHtml.includes('name="description"')) {
+                nextHtml = nextHtml.replace('</head>', `  <meta name="description" content="${escapeHtml(description)}" />\n</head>`);
+            }
+            return nextHtml;
         },
     };
 }

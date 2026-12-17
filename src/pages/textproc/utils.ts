@@ -1,4 +1,3 @@
-import { uniq, shuffle } from 'lodash';
 import { toCamelCase, toSnakeCase, toKebabCase, toLowerCase, toUpperCase } from 'js-convert-case';
 
 const proc_lines = (fn: (x: string[]) => string[]) => (data: string) => fn(data.split('\n')).join('\n');
@@ -11,8 +10,18 @@ export const sperate_with_blank_row = (data: string) => data.replaceAll('\n', '\
 
 export const trim_line_space = proc_lines(list => list.map(x => x.trim()));
 export const remove_empty_line = proc_lines(list => list.map(x => x.trim()).filter(x => x.length > 0));
-export const uniq_line = proc_lines(list => uniq(list));
-export const shuffle_line = proc_lines(list => shuffle(list));
+export const uniq_line = proc_lines(list => [...new Set(list)]);
+
+const shuffleArray = <T,>(items: T[]) => {
+    const next = [...items];
+    for (let index = next.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [next[index], next[swapIndex]] = [next[swapIndex], next[index]];
+    }
+    return next;
+};
+
+export const shuffle_line = proc_lines(shuffleArray);
 
 export const add_quote = proc_lines(list => list.map(x => '"' + x + '"'));
 export const remove_quote = proc_lines(list => list.map(x => x.replace(/^"|"$/g, '')));
@@ -108,7 +117,7 @@ export const regex_filter_lines = (regex: string, exclude: boolean) => (data: st
     return proc_lines(list => list.filter(x => re.test(x) !== exclude))(data);
 };
 
-const new_regex_from_str = (regex: string) => new RegExp(regex, "g");
+const new_regex_from_str = (regex: string, flags = '') => new RegExp(regex, flags);
 
 const escape_cell_value = (str: string) => {
     if (str.includes('\t') || str.includes('\n') || str.includes('"')) {
@@ -119,7 +128,7 @@ const escape_cell_value = (str: string) => {
 }
 
 export const regex_extract_lines = (regex: string) => (data: string) => {
-    const re = new_regex_from_str(regex);
+    const re = new_regex_from_str(regex, 'g');
     const line_proc = (line: string): string => {
         const result = line.match(re);
         if (result == null) {

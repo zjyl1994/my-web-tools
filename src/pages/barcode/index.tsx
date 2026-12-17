@@ -6,6 +6,7 @@ import QRCode from 'qrcode';
 import { Button, Card, Form } from '@/components/ui';
 import CopyButton from '@/components/ui/copy-button';
 import BatchQRCode from './batch';
+import './style.css';
 
 type QRTemplate = 'text' | 'url' | 'wifi' | 'vcard' | 'phone' | 'sms' | 'email';
 type QRErrorLevel = 'L' | 'M' | 'Q' | 'H';
@@ -172,7 +173,7 @@ const BarcodePage: React.FC = () => {
         const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         triggerDownload(url, `qrcode-${template}-${Date.now()}.svg`);
-        setTimeout(() => URL.revokeObjectURL(url), 0);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
     const renderTemplateFields = () => {
@@ -446,10 +447,12 @@ const BarcodePage: React.FC = () => {
                         inputMode="numeric"
                         value={width}
                         onChange={(e) => setWidth(e.target.value.replace(/[^\d]/g, ''))}
+                        onBlur={() => setWidth(String(getSafeWidth(width)))}
                         placeholder="360"
-                        aria-describedby="barcode-width-unit"
+                        aria-describedby="barcode-width-unit barcode-width-help"
                     />
                 </ControlGroup>
+                <div id="barcode-width-help" className="barcode-helper-text">宽度范围 {MIN_QR_WIDTH}–{MAX_QR_WIDTH} px</div>
             </Form.Group>
 
             <Form.Group>
@@ -650,15 +653,20 @@ const escapeWifiValue = (value: string) => value.replace(/([\\;,:\"])/g, '\\$1')
 
 const escapeVCardValue = (value: string) => value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 
+const MIN_QR_WIDTH = 64;
+const MAX_QR_WIDTH = 2048;
+
 const getSafeWidth = (width: string) => {
     const size = Number(width);
-    return Number.isFinite(size) && size > 0 ? Math.round(size) : 360;
+    if (!Number.isFinite(size) || size <= 0) return 360;
+    return Math.min(MAX_QR_WIDTH, Math.max(MIN_QR_WIDTH, Math.round(size)));
 };
 
 const triggerDownload = (url: string, filename: string) => {
     const link = document.createElement('a');
     link.href = url;
     link.download = filename;
+    link.hidden = true;
     document.body.appendChild(link);
     link.click();
     link.remove();

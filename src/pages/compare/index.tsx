@@ -1,14 +1,30 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import * as LosslessJSON from 'lossless-json';
-import { toast } from 'react-toastify';
 
 import { Button, ButtonGroup, ButtonToolbar } from '@/components/ui';
 import CodeMergeView from '@/components/ui/code-merge-view';
 import { useTextareaResize } from '@/hooks/use-basic';
 import { useStoredState } from '@/hooks/use-stored-state';
+import './style.css';
 
 type CompareMode = 'text' | 'json';
 const STORAGE_KEY_PREFIX = 'textarea_history_';
+
+type JsonParseState =
+  | { kind: 'empty' }
+  | { kind: 'valid'; value: unknown }
+  | { kind: 'invalid' };
+
+function parseJsonInput(value: string): JsonParseState {
+  if (!value.trim()) {
+    return { kind: 'empty' };
+  }
+  try {
+    return { kind: 'valid', value: LosslessJSON.parse(value) };
+  } catch {
+    return { kind: 'invalid' };
+  }
+}
 
 const ComparePage: React.FC = () => {
   const { rows, textareaRef } = useTextareaResize<HTMLDivElement>('compare.merge', 22);
@@ -19,48 +35,43 @@ const ComparePage: React.FC = () => {
   const [leftValue, setLeftValue] = useStoredTextareaState('compare.left');
   const [rightValue, setRightValue] = useStoredTextareaState('compare.right');
   const [differenceCount, setDifferenceCount] = useState(0);
-  const hasShownJsonFallbackNotice = useRef(false);
+  const deferredLeft = useDeferredValue(leftValue);
+  const deferredRight = useDeferredValue(rightValue);
 
-  useEffect(() => {
-    if (mode !== 'json') {
-      return;
-    }
+  const leftJson = useMemo(
+    () => mode === 'json' ? parseJsonInput(deferredLeft) : null,
+    [deferredLeft, mode],
+  );
+  const rightJson = useMemo(
+    () => mode === 'json' ? parseJsonInput(deferredRight) : null,
+    [deferredRight, mode],
+  );
 
-    if (!isValidJsonInput(leftValue) || !isValidJsonInput(rightValue)) {
-      setMode('text');
-      if (!hasShownJsonFallbackNotice.current) {
-        toast.info('检测到非 JSON 内容，已自动切回文本模式', { autoClose: 2500 });
-        hasShownJsonFallbackNotice.current = true;
-      }
-    }
-  }, [hasShownJsonFallbackNotice, leftValue, mode, rightValue, setMode]);
-
-  useEffect(() => {
-    if (mode === 'json' && isValidJsonInput(leftValue) && isValidJsonInput(rightValue)) {
-      hasShownJsonFallbackNotice.current = false;
-    }
-  }, [leftValue, mode, rightValue]);
-
-  const compareState = useMemo(() => {
+  const leftOutput = useMemo(() => {
     if (mode === 'text') {
-      return {
-        leftValue: normalizeTextForCompare(leftValue, ignoreBlankLines, compareAfterSort),
-        rightValue: normalizeTextForCompare(rightValue, ignoreBlankLines, compareAfterSort),
-      };
+      return normalizeTextForCompare(deferredLeft, ignoreBlankLines, compareAfterSort);
     }
+    return leftJson?.kind === 'valid'
+      ? normalizeParsedJson(leftJson.value, deferredLeft, ignoreArrayOrder)
+      : deferredLeft;
+  }, [compareAfterSort, deferredLeft, ignoreArrayOrder, ignoreBlankLines, leftJson, mode]);
 
-    try {
-      return {
-        leftValue: leftValue.trim() ? normalizeJsonForCompare(leftValue, ignoreArrayOrder) : leftValue,
-        rightValue: rightValue.trim() ? normalizeJsonForCompare(rightValue, ignoreArrayOrder) : rightValue,
-      };
-    } catch {
-      return {
-        leftValue,
-        rightValue,
-      };
+  const rightOutput = useMemo(() => {
+    if (mode === 'text') {
+      return normalizeTextForCompare(deferredRight, ignoreBlankLines, compareAfterSort);
     }
-  }, [compareAfterSort, ignoreArrayOrder, ignoreBlankLines, leftValue, mode, rightValue]);
+    return rightJson?.kind === 'valid'
+      ? normalizeParsedJson(rightJson.value, deferredRight, ignoreArrayOrder)
+      : deferredRight;
+  }, [compareAfterSort, deferredRight, ignoreArrayOrder, ignoreBlankLines, mode, rightJson]);
+
+  const compareState = useMemo(
+    () => ({ leftValue: leftOutput, rightValue: rightOutput }),
+    [leftOutput, rightOutput],
+  );
+  const invalidSides = mode !== 'json'
+    ? ''
+    : [leftJson?.kind === 'invalid' && '左侧', rightJson?.kind === 'invalid' && '右侧'].filter(Boolean).join('、');
 
   return (
     <div className="compare-page">
@@ -129,8 +140,9 @@ const ComparePage: React.FC = () => {
           )}
         </ButtonToolbar>
 
-        <div className="compare-page__summary">
+        <div className="compare-page__summary" role="status" aria-live="polite">
           {differenceCount === 0 ? '当前没有差异' : `共有 ${differenceCount} 行不同`}
+          {invalidSides && <span className="text-danger"> · {invalidSides}不是有效 JSON，暂按原始文本对比</span>}
         </div>
       </div>
     </div>
@@ -153,8 +165,8 @@ const normalizeTextForCompare = (value: string, ignoreBlankLines: boolean, compa
   return lines.join('\n');
 };
 
-const normalizeJsonForCompare = (value: string, ignoreArrayOrder: boolean) => (
-  LosslessJSON.stringify(sortJsonValue(LosslessJSON.parse(value), ignoreArrayOrder), null, 4) ?? value
+const normalizeParsedJson = (value: unknown, fallback: string, ignoreArrayOrder: boolean) => (
+  LosslessJSON.stringify(sortJsonValue(value, ignoreArrayOrder), null, 4) ?? fallback
 );
 
 const sortJsonValue = (value: unknown, ignoreArrayOrder: boolean): unknown => {
@@ -198,24 +210,9 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => {
   return prototype === Object.prototype || prototype === null;
 };
 
-const isValidJsonInput = (value: string) => {
-  const trimmed = value.trim();
-  if (!trimmed) {
-    return true;
-  }
-
-  try {
-    LosslessJSON.parse(trimmed);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 const useStoredTextareaState = (historyType: string, defaultValue = '') => {
   const storageKey = `${STORAGE_KEY_PREFIX}${historyType}`;
   return useStoredState(storageKey, defaultValue);
 };
-
 
 export default ComparePage;

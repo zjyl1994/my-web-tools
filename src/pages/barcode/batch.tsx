@@ -6,6 +6,7 @@ import ToolIcon from '@/components/layout/tool-icon';
 import { Button, Card, Form, Modal } from '@/components/ui';
 
 type SplitMode = 'line' | 'paragraph';
+const MAX_BATCH_ITEMS = 200;
 type BatchResult = { number: number; url: string; error: string };
 
 type BatchQRCodeProps = {
@@ -23,11 +24,17 @@ export default function BatchQRCode({ templateSelector, settings, width, errorLe
     } | null>(null);
     const [expandedNumber, setExpandedNumber] = useState<number | null>(null);
     const [packing, setPacking] = useState(false);
-    const parts = useMemo(() => {
+    const parsedParts = useMemo(() => {
         const normalized = content.replace(/\r\n?/g, '\n');
         const separator = splitMode === 'line' ? /\n/ : /\n(?:[^\S\n]*\n)+/;
-        return normalized.split(separator).map((part) => part.trim()).filter(Boolean);
+        const allParts = normalized.split(separator).map((part) => part.trim()).filter(Boolean);
+        return {
+            parts: allParts.slice(0, MAX_BATCH_ITEMS),
+            total: allParts.length,
+            truncated: allParts.length > MAX_BATCH_ITEMS,
+        };
     }, [content, splitMode]);
+    const { parts, total, truncated } = parsedParts;
     const current = rendered?.parts === parts && rendered.width === width && rendered.errorLevel === errorLevel ? rendered : null;
     const results = current?.items ?? [];
     const loading = parts.length > 0 && !current?.complete;
@@ -88,7 +95,7 @@ export default function BatchQRCode({ templateSelector, settings, width, errorLe
         setPacking(true);
         try {
             const { createPngZip } = await import('./zip');
-            const archive = createPngZip(results);
+            const archive = await createPngZip(results);
             const url = URL.createObjectURL(new Blob([archive], { type: 'application/zip' }));
             try {
                 download({ url, filename: 'qrcodes.zip' });
@@ -139,6 +146,7 @@ export default function BatchQRCode({ templateSelector, settings, width, errorLe
                         <div className="barcode-helper-text">
                             {splitMode === 'line' ? '每个非空行生成一个二维码。' : '一个或多个空白行分隔段落，保留段落内的换行。'}
                         </div>
+                        {truncated && <p className="ui-field-error" role="alert">内容共 {total} 项，单次最多生成 {MAX_BATCH_ITEMS} 个，已截取前 {parts.length} 项，请分批处理。</p>}
                     </Form.Group>
                     {settings}
                 </Card.Body>

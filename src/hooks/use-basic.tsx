@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { toast } from 'react-toastify';
-import { useHistoryState } from "@uidotdev/usehooks";
 import { useHotkeys } from 'react-hotkeys-hook';
 import { Button, ButtonGroup } from '@/components/ui';
 import { describeActionError } from '@/utils/action-error';
 import { readLocalStorage, writeLocalStorage } from '@/utils/local-storage';
 import { useSaveStoredValue, useStorageRepair } from '@/hooks/use-stored-state';
+import { useBoundedHistoryState } from '@/hooks/use-history-state';
 
 const STORAGE_KEY_PREFIX = 'textarea_history_';
 const TEXTAREA_ROWS_KEY_PREFIX = 'textarea_rows_';
@@ -13,10 +13,10 @@ const TEXTAREA_ROWS_KEY_PREFIX = 'textarea_rows_';
 const CLIPBOARD_WRITE_ERROR = '无法写入剪贴板，请检查浏览器的剪贴板权限后重试。';
 const CLIPBOARD_READ_ERROR = '无法读取剪贴板，请检查剪贴板权限，或直接手动粘贴。';
 const STORAGE_SAVE_ERROR = '无法保存到本地：浏览器存储已满或被禁用。当前内容仍在页面中。';
-const STORAGE_CLEAR_ERROR = '无法清除本地记录：浏览器的本地存储被禁用。';
+const EDITOR_HOTKEY_OPTIONS = { enableOnContentEditable: true, enableOnFormTags: ['textbox'] as const, preventDefault: true } as const;
 
 function reportStorageSaveError() {
-    toast.error(STORAGE_SAVE_ERROR, { autoClose: 6000 });
+    toast.error(STORAGE_SAVE_ERROR, { autoClose: 6000, toastId: 'storage-save-error' });
 }
 
 export const useCopy = (text: string) => {
@@ -93,24 +93,19 @@ export const useBasic = (defaultValue: string, historyType: string, inlineErrors
         if (typeof parsed === 'string') return { value: parsed };
     }));
     useStorageRepair(stored.repair);
-    const { state, set, undo: undoState, redo: redoState, clear, canUndo, canRedo } = useHistoryState(stored.value ?? defaultValue);
+    const { state, set, undo: undoState, redo: redoState, canUndo, canRedo } = useBoundedHistoryState(stored.value ?? defaultValue);
     const value = state;
-    const undo = () => { setActionError(''); undoState(); };
-    const redo = () => { setActionError(''); redoState(); };
+    const undo = useCallback(() => { setActionError(''); undoState(); }, [undoState]);
+    const redo = useCallback(() => { setActionError(''); redoState(); }, [redoState]);
 
     useSaveStoredValue(storageKey, value, JSON.stringify, reportStorageSaveError);
 
-    const setValue = (newValue: string) => {
+    const setValue = useCallback((newValue: string) => {
         setActionError('');
         set(newValue);
-    };
+    }, [set]);
 
-    const clearHistory = () => {
-        clear();
-        if (storageKey !== null && !writeLocalStorage(storageKey, null)) {
-            toast.error(STORAGE_CLEAR_ERROR, { autoClose: 6000 });
-        }
-    };
+    const clearActionError = useCallback(() => setActionError(''), []);
 
     const action = useActionCreater(value, setValue, inlineErrors ? setActionError : undefined);
     const { copy, copied } = useCopy(value);
@@ -127,10 +122,10 @@ export const useBasic = (defaultValue: string, historyType: string, inlineErrors
         <span className="app-visually-hidden" role="status">{copied ? '已复制到剪贴板' : ''}</span>
     </>;
 
-    useHotkeys('ctrl+z', undo);
-    useHotkeys('ctrl+y', redo);
+    useHotkeys('mod+z', undo, EDITOR_HOTKEY_OPTIONS);
+    useHotkeys(['mod+shift+z', 'mod+y'], redo, EDITOR_HOTKEY_OPTIONS);
 
-    return { value, setValue, action, actionError, clearActionError: () => setActionError(''), copy, paste, undo, redo, clearHistory, canUndo, canRedo, functionButtonGroup };
+    return { value, setValue, action, actionError, clearActionError, copy, paste, undo, redo, canUndo, canRedo, functionButtonGroup };
 }
 
 
@@ -222,7 +217,7 @@ export const useTextareaResize = <T extends HTMLElement = HTMLTextAreaElement>(t
         if (textareaRef.current) {
             // 获取实际行高
             const style = window.getComputedStyle(textareaRef.current);
-            lineHeight.current = parseFloat(style.lineHeight) || 19;
+            lineHeight.current = parseFloat(style.lineHeight) || 24;
 
             const maxRows = getMaxRows();
             if (currentRows.current > maxRows) {

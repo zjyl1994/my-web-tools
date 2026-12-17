@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Link, useNavigate } from 'react-router-dom';
-import { Form } from '@/components/ui';
 import ToolIcon from './tool-icon';
 import { tools } from './tools';
 
@@ -19,13 +18,17 @@ export default function ToolSearch() {
     const handleKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setOpen((current) => !current);
+        if (open) {
+          setOpen(false);
+          setQuery('');
+        }
         setActiveIndex(0);
+        if (!open) setOpen(true);
       }
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
-  }, []);
+  }, [open]);
 
   function close() { setOpen(false); setQuery(''); setActiveIndex(0); }
 
@@ -42,7 +45,7 @@ export default function ToolSearch() {
   }
 
   return <>
-    <button type="button" className="tool-search-trigger" aria-label="搜索工具" aria-keyshortcuts="Control+k Meta+k" onClick={() => { setActiveIndex(0); setOpen(true); }}>
+    <button type="button" className="tool-search-trigger" aria-label="搜索工具" aria-keyshortcuts="Control+K Meta+K" onClick={() => { setActiveIndex(0); setOpen(true); }}>
       <ToolIcon name="search" /><span>搜索工具</span><kbd>Ctrl / ⌘ K</kbd>
     </button>
     <Dialog.Root open={open} onOpenChange={(next) => { if (next) setOpen(true); else close(); }}>
@@ -55,8 +58,9 @@ export default function ToolSearch() {
               <Dialog.Close className="ui-close-button" aria-label="关闭搜索">×</Dialog.Close>
             </div>
             <div className="tool-search-body">
-              <Form.Control
+              <input
                 ref={input}
+                className="ui-control"
                 type="search"
                 aria-label="工具名称或用途"
                 placeholder="输入工具名称或用途…"

@@ -2,6 +2,7 @@ import ControlGroup from '@/components/ui/control-group';
 import { useState } from 'react';
 import { Form } from '@/components/ui';
 import { numericInput } from '@/utils/numeric-input';
+import './style.css';
 
 export default function KcalPage() {
   const [partEnergy, setPartEnergy] = useState('0');

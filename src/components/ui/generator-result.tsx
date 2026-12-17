@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { ButtonToolbar, Form } from '@/components/ui';
 import CopyButton from '@/components/ui/copy-button';
+import './generator-result.css';
 
 export default function GeneratorResult({ value }: { value: string }) {
   const id = useId();

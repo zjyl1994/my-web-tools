@@ -5,16 +5,16 @@ import path from 'path';
 import site from './site.config.ts';
 import { siteBranding, siteIconPaths } from './build/site-branding.ts';
 
-const foldedLazyPages = new Set([
-    'lazygo',
-    'sqlfmt',
-    'lottery',
-    'pricecalc',
-    'jwt',
-    'barcode',
-]);
+type BundleChunk = {
+    type: string;
+    fileName: string;
+    isEntry?: boolean;
+    isDynamicEntry?: boolean;
+    imports?: string[];
+    viteMetadata?: { importedCss?: Iterable<string> };
+};
 
-const foldedLazyChunkFiles = new Set<string>();
+const initialChunkFiles = new Set<string>();
 
 const getNodeModulePackageName = (id: string) => {
     const normalizedId = id.split(path.sep).join('/');
@@ -35,26 +35,40 @@ const getNodeModulePackageName = (id: string) => {
     return parts[0] ?? null;
 };
 
-const trackFoldedLazyChunks = () => ({
-    name: 'track-folded-lazy-chunks',
-    generateBundle(_: unknown, bundle: Record<string, { type: string; isDynamicEntry?: boolean; facadeModuleId?: string | null; fileName: string }>) {
-        foldedLazyChunkFiles.clear();
+const trackInitialChunks = () => ({
+    name: 'track-initial-chunks',
+    generateBundle(_: unknown, bundle: Record<string, BundleChunk>) {
+        initialChunkFiles.clear();
 
+        const chunks = new Map<string, BundleChunk>();
         for (const output of Object.values(bundle)) {
-            if (output.type !== 'chunk' || !output.facadeModuleId) {
+            if (output.type === 'chunk') {
+                chunks.set(output.fileName, output);
+            }
+        }
+
+        const queue = [...chunks.values()]
+            .filter((chunk) => chunk.isEntry && !chunk.isDynamicEntry)
+            .map((chunk) => chunk.fileName);
+        const visited = new Set<string>();
+
+        while (queue.length > 0) {
+            const fileName = queue.pop()!;
+            if (visited.has(fileName)) {
+                continue;
+            }
+            visited.add(fileName);
+            const chunk = chunks.get(fileName);
+            if (!chunk) {
                 continue;
             }
 
-            const normalizedId = output.facadeModuleId.split(path.sep).join('/');
-            const match = normalizedId.match(/\/src\/pages\/([^/]+)\/index\.tsx$/);
-            if (!match) {
-                continue;
+            initialChunkFiles.add(fileName);
+            for (const cssFile of chunk.viteMetadata?.importedCss ?? []) {
+                initialChunkFiles.add(cssFile);
             }
-
-            const pageName = match[1];
-
-            if (output.isDynamicEntry && foldedLazyPages.has(pageName)) {
-                foldedLazyChunkFiles.add(output.fileName);
+            for (const imported of chunk.imports ?? []) {
+                queue.push(imported);
             }
         }
     },
@@ -74,7 +88,7 @@ export default defineConfig({
     },
     plugins: [
         siteBranding(site),
-        trackFoldedLazyChunks(),
+        trackInitialChunks(),
         react(),
         VitePWA({
             registerType: 'autoUpdate',
@@ -103,15 +117,24 @@ export default defineConfig({
             },
             workbox: {
                 globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-                globIgnores: [
-                    '**/assets/vendor-qrcode-*.js',
-                    '**/assets/vendor-sqlfmt-*.js',
-                ],
                 manifestTransforms: [
                     async (entries) => ({
-                        manifest: entries.filter((entry) => !foldedLazyChunkFiles.has(entry.url)),
+                        manifest: entries.filter((entry) => (
+                            !entry.url.startsWith('assets/') || initialChunkFiles.has(entry.url)
+                        )),
                         warnings: [],
                     }),
+                ],
+                runtimeCaching: [
+                    {
+                        urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/'),
+                        handler: 'CacheFirst',
+                        options: {
+                            cacheName: 'lazy-assets',
+                            cacheableResponse: { statuses: [0, 200] },
+                            expiration: { maxEntries: 100, maxAgeSeconds: 30 * 24 * 60 * 60 },
+                        },
+                    },
                 ],
                 navigateFallbackDenylist: [/^\/assets\//, /\/[^/?]+\.(js|css|wasm)$/],
             },
@@ -121,38 +144,36 @@ export default defineConfig({
         rollupOptions: {
             output: {
                 manualChunks(id: string) {
-                    if (id.includes('node_modules')) {
-                        const packageName = getNodeModulePackageName(id);
-
-                        if (!packageName) {
-                            return 'vendor-others';
-                        }
-
-                        if (packageName.startsWith('@codemirror/') || packageName.startsWith('@lezer/')) {
-                            return 'vendor-codemirror';
-                        } else if (packageName === 'sql-formatter') {
-                            return 'vendor-sqlfmt';
-                        } else if (packageName === 'react-datepicker' || packageName === 'date-fns' || packageName === 'clsx') {
-                            return;
-                        } else if (
-                            packageName === 'react' ||
-                            packageName === 'react-dom' ||
-                            packageName === 'react-router' ||
-                            packageName === 'react-router-dom' ||
-                            packageName === 'scheduler' ||
-                            packageName === 'react-toastify' ||
-                            packageName.startsWith('@base-ui/') ||
-                            packageName.startsWith('@floating-ui/')
-                        ) {
-                            return 'vendor-react';
-                        } else if (packageName === 'qrcode') {
-                            return 'vendor-qrcode';
-                        } else {
-                            return 'vendor-others';
-                        }
+                    if (!id.includes('node_modules')) {
+                        return;
                     }
-                }
-            }
-        }
+
+                    const packageName = getNodeModulePackageName(id);
+                    if (!packageName) {
+                        return;
+                    }
+
+                    if (packageName.startsWith('@codemirror/') || packageName.startsWith('@lezer/')) {
+                        return 'vendor-codemirror';
+                    }
+                    if (packageName === 'sql-formatter') {
+                        return 'vendor-sqlfmt';
+                    }
+                    if (packageName === 'qrcode') {
+                        return 'vendor-qrcode';
+                    }
+                    if (
+                        packageName === 'react' ||
+                        packageName === 'react-dom' ||
+                        packageName === 'scheduler' ||
+                        packageName === 'react-router' ||
+                        packageName === 'react-router-dom' ||
+                        packageName === 'react-toastify'
+                    ) {
+                        return 'vendor-react';
+                    }
+                },
+            },
+        },
     },
 })

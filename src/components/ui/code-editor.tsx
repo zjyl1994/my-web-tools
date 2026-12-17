@@ -90,6 +90,7 @@ export const CodeEditor = ({
   }, [ariaLabel, enableLanguageFolding, enableLanguageHighlight, language, lineWrapping, onChange, readOnly, spellCheck]);
 
   const initialEditor = React.useRef({ value, extensions });
+  const skippedInitialReconfigure = React.useRef(false);
 
   React.useEffect(() => {
     if (!editorHostRef.current || editorViewRef.current) {
@@ -116,6 +117,10 @@ export const CodeEditor = ({
     if (!editorViewRef.current) {
       return;
     }
+    if (!skippedInitialReconfigure.current) {
+      skippedInitialReconfigure.current = true;
+      return;
+    }
 
     editorViewRef.current.dispatch({
       effects: StateEffect.reconfigure.of(extensions),
@@ -128,13 +133,15 @@ export const CodeEditor = ({
       return;
     }
 
-    const currentValue = view.state.doc.toString();
-    if (value === currentValue) {
-      return;
+    const currentLength = view.state.doc.length;
+    if (value.length === currentLength) {
+      if (value === view.state.doc.toString()) {
+        return;
+      }
     }
 
     view.dispatch({
-      changes: { from: 0, to: currentValue.length, insert: value },
+      changes: { from: 0, to: currentLength, insert: value },
       annotations: externalChangeAnnotation.of(true),
     });
   }, [value]);

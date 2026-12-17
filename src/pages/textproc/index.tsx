@@ -58,8 +58,10 @@ const TextProcPage: React.FC = () => {
     };
 
     const valueLines = useMemo(
-        () => value.split('\n').map((x: string) => x.trim()).filter((x: string) => x.length > 0),
-        [value],
+        () => statisticsShow
+            ? value.split('\n').map((x: string) => x.trim()).filter((x: string) => x.length > 0)
+            : [],
+        [statisticsShow, value],
     );
     const valueLinesLength = useMemo(() => valueLines.map((x: string) => x.length), [valueLines]);
 
@@ -80,11 +82,17 @@ const TextProcPage: React.FC = () => {
     };
 
     const copy_as_table = () => {
+        const escapeHtml = (text: string) => text
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
         const rows = value.split('\n').map(row => row.split('\t'));
         const htmlTable = `
         <table border="1" style="border-collapse:collapse;">
         ${rows.map(row => `
-            <tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>
+            <tr>${row.map(cell => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>
         `).join('')}
         </table>
         `.trim();
