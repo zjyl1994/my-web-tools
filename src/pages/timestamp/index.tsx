@@ -35,37 +35,33 @@ export default function TimestampPage() {
   }, []);
 
   const currentValues = <div className="timestamp-current-values">
-    <div><span>秒</span><code>{Math.floor(now / 1000)}</code><CopyButton text={String(Math.floor(now / 1000))} label="复制秒" ariaLabel="复制当前秒时间戳" /></div>
-    <div><span>毫秒</span><code>{now}</code><CopyButton text={String(now)} label="复制毫秒" ariaLabel="复制当前毫秒时间戳" /></div>
+    <div><span>秒</span><code>{Math.floor(now / 1000)}</code><CopyButton text={String(Math.floor(now / 1000))} label="复制秒" ariaLabel="复制当前秒时间戳" iconOnly /></div>
+    <div><span>毫秒</span><code>{now}</code><CopyButton text={String(now)} label="复制毫秒" ariaLabel="复制当前毫秒时间戳" iconOnly /></div>
   </div>;
 
   return (
     <div className="timestamp-page">
       <div className="timestamp-current">
-        <div className="timestamp-current-main">
-          <div className="timestamp-current-heading">
-            <span className="ui-helper-text">当前时间</span>
-            <div className="timestamp-zone-switch" role="group" aria-label="转换时区">
-              <span
-                className={`timestamp-zone-switch__label${zone === 'local' ? ' is-active' : ''}`}
-                title={`本地时区 · ${localZone}`}
-              >本地</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={zone === 'utc'}
-                aria-label={`切换转换时区，当前：${zone === 'utc' ? 'UTC' : `本地时区（${localZone}）`}`}
-                title={`Unix 时间戳本身不带时区；点击切换为${zone === 'utc' ? '本地时区' : 'UTC'}`}
-                className="timestamp-zone-switch__control"
-                onClick={() => setZone(zone === 'utc' ? 'local' : 'utc')}
-              >
-                <span className="timestamp-zone-switch__thumb" aria-hidden="true" />
-              </button>
-              <span className={`timestamp-zone-switch__label${zone === 'utc' ? ' is-active' : ''}`}>UTC</span>
-            </div>
-          </div>
-          <div className="timestamp-live font-monospace">{formatDatetime(now, zone).slice(0, -4)}</div>
+        <span className="ui-helper-text timestamp-current-label">当前时间</span>
+        <div className="timestamp-zone-switch" role="group" aria-label="转换时区">
+          <span
+            className={`timestamp-zone-switch__label${zone === 'local' ? ' is-active' : ''}`}
+            title={`本地时区 · ${localZone}`}
+          >本地</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={zone === 'utc'}
+            aria-label={`切换转换时区，当前：${zone === 'utc' ? 'UTC' : `本地时区（${localZone}）`}`}
+            title={`Unix 时间戳本身不带时区；点击切换为${zone === 'utc' ? '本地时区' : 'UTC'}`}
+            className="timestamp-zone-switch__control"
+            onClick={() => setZone(zone === 'utc' ? 'local' : 'utc')}
+          >
+            <span className="timestamp-zone-switch__thumb" aria-hidden="true" />
+          </button>
+          <span className={`timestamp-zone-switch__label${zone === 'utc' ? ' is-active' : ''}`}>UTC</span>
         </div>
+        <div className="timestamp-live font-monospace">{formatDatetime(now, zone).slice(0, -4)}</div>
         <div className="timestamp-current-desktop">{currentValues}</div>
         <details className="timestamp-current-mobile"><summary>复制时间戳</summary>{currentValues}</details>
       </div>
