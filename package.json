@@ -29,7 +29,7 @@
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-hotkeys-hook": "^5.3.2",
-    "react-router-dom": "^7.18.4",
+    "react-router-dom": "^7.18.8",
     "react-toastify": "^11.1.0",
     "sql-formatter": "^15.7.4"
   },
@@ -39,15 +39,15 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "@typescript-eslint/eslint-plugin": "^8.59.3",
-    "@typescript-eslint/parser": "^8.59.3",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
     "@vitejs/plugin-react": "^6.0.2",
-    "eslint": "^10.4.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "sharp": "^0.35.5",
     "typescript": "^6.0.3",
-    "vite": "^8.3.4",
+    "vite": "^8.4.4",
     "vite-plugin-pwa": "^1.3.0"
   },
   "pnpm": {
@@ -58,11 +58,19 @@
     ],
     "overrides": {
       "@babel/core@<7.29.6": "^7.29.6",
-      "fast-uri@>=3.0.0 <3.1.8": "^3.1.8",
+      "baseline-browser-mapping@>=2.0.0 <2.11.0": "^2.11.0",
       "brace-expansion@>=2.0.0 <2.1.7": "^2.1.7",
       "brace-expansion@>=5.0.0 <5.0.12": "^5.0.12",
       "browserslist@<4.28.7": "^4.28.7",
-      "baseline-browser-mapping@>=2.0.0 <2.11.0": "^2.11.0"
+      "cross-spawn@<7.1.2": "^7.1.2",
+      "fast-uri@<3.1.9": "^3.1.9",
+      "glob@<14.0.6": "^14.0.9",
+      "minimatch@<11.0.8": "^11.0.13",
+      "semver@>=6.0.0 <6.3.2": "^6.3.2",
+      "semver@>=7.0.0 <7.8.6": "^7.8.6",
+      "serialize-javascript@<7.1.3": "^7.1.5",
+      "terser@<5.51.3": "^5.51.4",
+      "zod@<4.6.6": "^4.6.7"
     }
   },
   "packageManager": "pnpm@10.7.1+sha512.2d92c86b7928dc8284f53494fb4201f983da65f0fb4f0d40baafa5cf628fa31dae3e5968f12466f17df7e97310e30f343a648baea1b9b350685dafafffdf5808"
