@@ -29,3 +29,52 @@
 @media (max-width: 800px) {
     .compare-page__toolbar { align-items: flex-start; }
 }
+
+.compare-rule-diff {
+    padding: 14px 16px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-surface-strong);
+    box-shadow: var(--ui-shadow);
+}
+
+.compare-rule-diff__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+    margin-bottom: 10px;
+}
+
+.compare-rule-diff__header strong {
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.compare-rule-diff__header span {
+    color: var(--ui-text-muted);
+    font-size: .8125rem;
+}
+
+.compare-rule-diff__lines {
+    max-height: 260px;
+    overflow: auto;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-control);
+    font-family: var(--ui-font-monospace);
+    font-size: .8125rem;
+    line-height: 1.65;
+}
+
+.compare-rule-diff__row {
+    display: flex;
+    gap: 8px;
+    padding: 1px 10px;
+    white-space: pre;
+}
+
+.compare-rule-diff__row--removed { background: var(--ui-diff-delete-line); }
+.compare-rule-diff__row--added { background: var(--ui-diff-add-line); }
+.compare-rule-diff__sign { flex-shrink: 0; color: var(--ui-text-muted); user-select: none; }
+.compare-rule-diff__row code { font: inherit; }
+.compare-rule-diff__empty { margin: 0; }

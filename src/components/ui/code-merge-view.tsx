@@ -1,8 +1,10 @@
 import * as React from 'react';
 
-import { MergeView, type Chunk } from '@codemirror/merge';
-import { Annotation, type Extension, type Text } from '@codemirror/state';
-import { EditorView, lineNumbers } from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { MergeView } from '@codemirror/merge';
+import { Annotation, EditorState, Transaction, type Extension } from '@codemirror/state';
+import { EditorView, keymap, lineNumbers } from '@codemirror/view';
+import { countChunkLines } from './code-merge-diff';
 
 const cn = (...values: Array<string | false | null | undefined>) => values.filter(Boolean).join(' ');
 
@@ -15,6 +17,9 @@ const createEditorExtensions = (
 ) => {
   const extensions: Extension[] = [
     lineNumbers(),
+    history(),
+    keymap.of([...defaultKeymap, ...historyKeymap]),
+    EditorState.tabSize.of(2),
     EditorView.contentAttributes.of({ 'aria-label': label }),
     EditorView.lineWrapping,
     EditorView.updateListener.of((update) => {
@@ -38,6 +43,7 @@ type CodeMergeViewProps = {
   rows: number;
   resizeRef?: React.MutableRefObject<HTMLElement | null>;
   className?: string;
+  diffEnabled?: boolean;
 };
 
 export const CodeMergeView = ({
@@ -50,10 +56,12 @@ export const CodeMergeView = ({
   rows,
   resizeRef,
   className,
+  diffEnabled = true,
 }: CodeMergeViewProps) => {
   const shellRef = React.useRef<HTMLDivElement | null>(null);
   const mergeHostRef = React.useRef<HTMLDivElement | null>(null);
   const mergeViewRef = React.useRef<MergeView | null>(null);
+  const latestDocuments = React.useRef(documents);
 
   const setShellNode = React.useCallback((node: HTMLDivElement | null) => {
     shellRef.current = node;
@@ -70,8 +78,6 @@ export const CodeMergeView = ({
     onDifferenceCountChange(count);
   }, [onDifferenceCountChange]);
 
-  const initialContent = React.useRef(documents);
-
   React.useEffect(() => {
     if (!mergeHostRef.current) {
       return;
@@ -85,15 +91,16 @@ export const CodeMergeView = ({
     const mergeView = new MergeView({
       parent: mergeHostRef.current,
       a: {
-        doc: initialContent.current.leftValue,
+        doc: latestDocuments.current.leftValue,
         extensions: createEditorExtensions(leftTitle, onLeftChange, reportEdit),
       },
       b: {
-        doc: initialContent.current.rightValue,
+        doc: latestDocuments.current.rightValue,
         extensions: createEditorExtensions(rightTitle, onRightChange, reportEdit),
       },
-      gutter: true,
-      highlightChanges: true,
+      gutter: diffEnabled,
+      highlightChanges: diffEnabled,
+      diffConfig: diffEnabled ? undefined : { override: () => [] },
     });
 
     mergeViewRef.current = mergeView;
@@ -102,9 +109,10 @@ export const CodeMergeView = ({
       mergeView.destroy();
       mergeViewRef.current = null;
     };
-  }, [leftTitle, rightTitle, onLeftChange, onRightChange, reportDifferenceCount]);
+  }, [diffEnabled, leftTitle, onLeftChange, onRightChange, reportDifferenceCount, rightTitle]);
 
   React.useEffect(() => {
+    latestDocuments.current = documents;
     const mergeView = mergeViewRef.current;
     if (!mergeView) {
       return;
@@ -113,7 +121,7 @@ export const CodeMergeView = ({
     updateViewDoc(mergeView.a, documents.leftValue);
     updateViewDoc(mergeView.b, documents.rightValue);
     reportDifferenceCount(mergeView);
-  }, [documents, leftTitle, rightTitle, onLeftChange, onRightChange, reportDifferenceCount]);
+  }, [diffEnabled, documents, leftTitle, onLeftChange, onRightChange, reportDifferenceCount, rightTitle]);
 
   return (
     <div
@@ -134,25 +142,6 @@ export const CodeMergeView = ({
   );
 };
 
-const changedLines = (doc: Text, from: number, to: number, end: number) =>
-  from === to ? 0 : doc.lineAt(end).number - doc.lineAt(from).number + 1;
-
-const countChunkLines = (chunk: Chunk, left: Text, right: Text) => {
-  const leftLines = changedLines(left, chunk.fromA, chunk.toA, chunk.endA);
-  const rightLines = changedLines(right, chunk.fromB, chunk.toB, chunk.endB);
-  const [change] = chunk.changes;
-  if (leftLines && rightLines && chunk.changes.length === 1) {
-    const leftStart = chunk.fromA + change.fromA;
-    const rightStart = chunk.fromB + change.fromB;
-    // A line appended at EOF can include the preceding unchanged line in the chunk.
-    const appended = change.fromA === change.toA && leftStart === left.length
-      && right.sliceString(rightStart, rightStart + 1) === '\n';
-    const removed = change.fromB === change.toB && rightStart === right.length
-      && left.sliceString(leftStart, leftStart + 1) === '\n';
-    if (appended || removed) return Math.max(1, Math.max(leftLines, rightLines) - 1);
-  }
-  return Math.max(leftLines, rightLines);
-};
 
 const updateViewDoc = (view: EditorView, nextValue: string) => {
   const currentValue = view.state.doc.toString();
@@ -162,7 +151,7 @@ const updateViewDoc = (view: EditorView, nextValue: string) => {
 
   view.dispatch({
     changes: { from: 0, to: currentValue.length, insert: nextValue },
-    annotations: externalChangeAnnotation.of(true),
+    annotations: [externalChangeAnnotation.of(true), Transaction.addToHistory.of(false)],
   });
 };
 

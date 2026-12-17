@@ -1,5 +1,4 @@
 import { Component, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
-import { Dialog } from '@base-ui/react/dialog';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { Routes, Route, Link, useLocation } from "react-router-dom";
 
@@ -8,37 +7,40 @@ import ToolIcon from '@/components/layout/tool-icon';
 import ToolNavItem from '@/components/layout/tool-nav-item';
 import ToolSearch from '@/components/layout/tool-search';
 import ActionError from '@/components/ui/action-error';
-import { useStoredState } from '@/hooks/use-stored-state';
-import { usePrefersDark } from '@/hooks/use-prefers-dark';
+import { useStoredList, useStoredState } from '@/hooks/use-stored-state';
+import { useTheme, type ThemePreference } from '@/hooks/use-theme';
 import { usePwaInstall } from '@/hooks/use-pwa-install';
-import { tools, toolGroups } from '@/components/layout/tools';
+import { tools, toolGroups, type Tool } from '@/components/layout/tools';
+import { scheduleIdle } from '@/utils/idle';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-const TimestampPage = lazy(() => import('./pages/timestamp'));
-const DateCalcPage = lazy(() => import('./pages/datecalc'));
-const RandomPage = lazy(() => import('./pages/random'));
-const UuidPage = lazy(() => import('./pages/uuid'));
-const ComparePage = lazy(() => import('./pages/compare'));
-const JsonPage = lazy(() => import('./pages/json'));
-const EncoderPage = lazy(() => import('./pages/encoder'));
-const TextProcPage = lazy(() => import('./pages/textproc'));
-const CodeCalcPage = lazy(() => import('./pages/code'));
-const SQLFmtPage = lazy(() => import('./pages/sqlfmt'));
-const KcalCalcPage = lazy(() => import('./pages/kcal'));
-const LotteryPage = lazy(() => import('./pages/lottery'));
-const LazyGoPage = lazy(() => import('./pages/lazygo'));
-const PriceCalcPage = lazy(() => import('./pages/pricecalc'));
-const JwtPage = lazy(() => import('./pages/jwt'));
+const loadMobileDrawer = () => import('@/components/layout/mobile-drawer');
+const MobileDrawer = lazy(loadMobileDrawer);
 const AboutPage = lazy(() => import('./pages/about'));
-const BarcodePage = lazy(() => import('./pages/barcode'));
-const ImageCompressPage = lazy(() => import('./pages/imagecompress'));
+
+const toolPages = new Map(tools.map((tool) => [tool.path, lazy(tool.page)]));
+const themeOrder: ThemePreference[] = ['system', 'light', 'dark'];
+const CHUNK_RELOAD_KEY = 'chunk-reload-at';
 
 const cn = (...values: Array<string | false | null | undefined>) => values.filter(Boolean).join(' ');
+
+function prefetchMobileDrawer() {
+  void loadMobileDrawer().catch(() => undefined);
+}
+
+const decodeToolPath = (item: unknown) => (
+  typeof item === 'string' && tools.some((tool) => tool.path === item) ? item : undefined
+);
 
 function normalizePath(pathname: string) {
   if (pathname.length <= 1) return pathname;
   return pathname.replace(/\/+$/, '') || '/';
+}
+
+function isChunkLoadError(error: unknown) {
+  const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError|Loading chunk/i.test(message);
 }
 
 function PageSkeleton() {
@@ -62,22 +64,44 @@ function NotFoundPage() {
   );
 }
 
-class PageErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+class PageErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean; chunkError: boolean }> {
+  state = { failed: false, chunkError: false };
 
   static getDerivedStateFromError() {
-    return { failed: true };
+    return { failed: true, chunkError: false };
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo) {
     console.error(error, info);
+    if (!isChunkLoadError(error)) {
+      return;
+    }
+    try {
+      const lastReload = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) ?? 0);
+      if (!Number.isFinite(lastReload) || Date.now() - lastReload > 15000) {
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+        window.location.reload();
+        return;
+      }
+    } catch {
+      // Storage may be blocked; fall through to the manual retry view.
+    }
+    this.setState({ chunkError: true });
   }
 
   render() {
-    if (this.state.failed) {
-      return <ActionError message="当前页面加载失败。你可以通过导航打开其他工具，或刷新页面重试。" />;
+    if (!this.state.failed) {
+      return this.props.children;
     }
-    return this.props.children;
+    const message = this.state.chunkError
+      ? '应用资源加载失败，可能是版本已更新。请刷新页面重新加载。'
+      : '当前页面加载失败。你可以通过导航打开其他工具，或刷新页面重试。';
+    return (
+      <div className="page-error">
+        <ActionError message={message} />
+        <button type="button" className="ui-button" onClick={() => window.location.reload()}>刷新页面</button>
+      </div>
+    );
   }
 }
 
@@ -85,9 +109,11 @@ function App() {
   const location = useLocation();
   const pathname = normalizePath(location.pathname);
   const pwaInstall = usePwaInstall();
+  const theme = useTheme();
   const [sidebarExpanded, setSidebarExpanded] = useStoredState('layout.sidebarExpanded', window.matchMedia('(min-width: 1181px)').matches);
+  const [favoritePaths, setFavoritePaths] = useStoredList<string>('tools.favorites', decodeToolPath, true);
+  const [recentPaths, setRecentPaths] = useStoredList<string>('tools.recent', decodeToolPath, true);
   const [navOpenPath, setNavOpenPath] = useState<string | null>(null);
-  const prefersDark = usePrefersDark();
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
   const navOpen = navOpenPath === pathname;
@@ -96,10 +122,32 @@ function App() {
   const isAbout = pathname === '/about';
   const isKnownPath = isHome || isAbout || Boolean(currentTool);
   const pageTitle = currentTool?.title ?? (isHome ? '工具总览' : isAbout ? '关于工具包' : '页面未找到');
+  const favoriteTools = favoritePaths
+    .map((path) => tools.find((tool) => tool.path === path))
+    .filter((tool): tool is Tool => Boolean(tool));
+  const recentTools = recentPaths
+    .map((path) => tools.find((tool) => tool.path === path))
+    .filter((tool): tool is Tool => Boolean(tool));
+  const sidebarRecentTools = recentTools.filter((tool) => !favoritePaths.includes(tool.path)).slice(0, 4);
+  const isFavorite = currentTool ? favoritePaths.includes(currentTool.path) : false;
+  const nextTheme = themeOrder[(themeOrder.indexOf(theme.preference) + 1) % themeOrder.length];
+  const themeLabel = theme.preference === 'system' ? '跟随系统' : theme.preference === 'light' ? '浅色' : '深色';
+  const themeIcon = theme.preference === 'system' ? 'auto' : theme.preference === 'light' ? 'sun' : 'moon';
 
   useEffect(() => {
     document.title = `${pageTitle} · ${__SITE__.name}`;
   }, [pageTitle]);
+
+  useEffect(() => {
+    if (!currentTool) return;
+    setRecentPaths((previous) => (
+      previous[0] === currentTool.path
+        ? previous
+        : [currentTool.path, ...previous.filter((path) => path !== currentTool.path)].slice(0, 6)
+    ));
+  }, [currentTool, setRecentPaths]);
+
+  useEffect(() => scheduleIdle(prefetchMobileDrawer, 2000), []);
 
   useLayoutEffect(() => {
     if (previousPath.current === pathname) {
@@ -110,9 +158,34 @@ function App() {
     mainRef.current?.focus({ preventScroll: true });
   }, [pathname]);
 
+  const toggleFavorite = () => {
+    if (!currentTool) return;
+    setFavoritePaths((previous) => (
+      previous.includes(currentTool.path)
+        ? previous.filter((path) => path !== currentTool.path)
+        : [...previous, currentTool.path]
+    ));
+  };
+
+  const renderNavItems = (items: Tool[], disableTooltips: boolean) => items.map((tool) => (
+    <ToolNavItem key={tool.path} to={tool.path} label={tool.title} icon={tool.icon} expanded={disableTooltips} />
+  ));
+
   const renderNavigation = (disableTooltips: boolean) => (
     <Tooltip.Provider delay={300}><nav className="tool-navigation" aria-label="工具导航">
       <ToolNavItem to="/" label="工具总览" icon="home" expanded={disableTooltips} />
+      {favoriteTools.length > 0 && (
+        <div className="tool-nav-group" role="group" aria-label="收藏">
+          <div className="tool-nav-group-label" aria-hidden="true">收藏</div>
+          {renderNavItems(favoriteTools, disableTooltips)}
+        </div>
+      )}
+      {sidebarRecentTools.length > 0 && (
+        <div className="tool-nav-group" role="group" aria-label="最近使用">
+          <div className="tool-nav-group-label" aria-hidden="true">最近使用</div>
+          {renderNavItems(sidebarRecentTools, disableTooltips)}
+        </div>
+      )}
       {toolGroups.map((group) => (
         <div className="tool-nav-group" role="group" aria-label={group} key={group}>
           <div className="tool-nav-group-label" aria-hidden="true">{group}</div>
@@ -137,30 +210,39 @@ function App() {
             <span title={__SITE__.name}>{__SITE__.name}</span>
           </Link>
           <ToolSearch />
-          <button type="button" className="app-nav-toggle" aria-label="打开工具导航" aria-controls="app-mobile-drawer" aria-expanded={navOpen} onClick={() => setNavOpenPath(navOpen ? null : pathname)}>
+          <button
+            type="button"
+            className="app-theme-toggle"
+            aria-label={`切换主题，当前：${themeLabel}`}
+            title={`主题：${themeLabel}（点击切换）`}
+            onClick={() => theme.setPreference(nextTheme)}
+          >
+            <ToolIcon name={themeIcon} />
+          </button>
+          <button
+            type="button"
+            className="app-nav-toggle"
+            aria-label="打开工具导航"
+            aria-controls="app-mobile-drawer"
+            aria-expanded={navOpen}
+            onPointerDown={prefetchMobileDrawer}
+            onFocus={prefetchMobileDrawer}
+            onClick={() => {
+              prefetchMobileDrawer();
+              setNavOpenPath(navOpen ? null : pathname);
+            }}
+          >
             <span className="app-nav-toggle-icon" aria-hidden="true"><span /><span /><span /></span>
           </button>
         </div>
       </header>
-      <Dialog.Root
-        open={navOpen}
-        onOpenChange={(open) => setNavOpenPath(open ? pathname : null)}
-      >
-        <Dialog.Portal>
-          <div className="app-mobile-drawer-layer">
-            <Dialog.Backdrop className="app-mobile-drawer-backdrop" />
-            <Dialog.Popup id="app-mobile-drawer" className="app-mobile-drawer">
-              <div className="app-mobile-drawer__header">
-                <Dialog.Title className="app-mobile-drawer__title">工具导航</Dialog.Title>
-                <Dialog.Close className="ui-close-button" aria-label="关闭工具导航">
-                  <span aria-hidden="true">×</span>
-                </Dialog.Close>
-              </div>
-              <div className="app-mobile-drawer__body">{renderNavigation(true)}</div>
-            </Dialog.Popup>
-          </div>
-        </Dialog.Portal>
-      </Dialog.Root>
+      {navOpen && (
+        <Suspense fallback={null}>
+          <MobileDrawer onClose={() => setNavOpenPath(null)}>
+            {renderNavigation(true)}
+          </MobileDrawer>
+        </Suspense>
+      )}
       <div className={cn('app-layout', sidebarExpanded && 'is-sidebar-expanded')}>
         <aside id="app-desktop-sidebar" className="app-sidebar">
           <button
@@ -184,7 +266,21 @@ function App() {
           )}>
             {!isHome && (
               <div className="page-heading">
-                <h1>{isKnownPath ? pageTitle : '页面未找到'}</h1>
+                <div className="page-heading__title-row">
+                  <h1>{isKnownPath ? pageTitle : '页面未找到'}</h1>
+                  {currentTool && (
+                    <button
+                      type="button"
+                      className={cn('page-favorite-button', isFavorite && 'is-active')}
+                      aria-pressed={isFavorite}
+                      aria-label={isFavorite ? `取消收藏${currentTool.title}` : `收藏${currentTool.title}`}
+                      title={isFavorite ? '取消收藏' : '收藏工具'}
+                      onClick={toggleFavorite}
+                    >
+                      <ToolIcon name="star" />
+                    </button>
+                  )}
+                </div>
                 {currentTool?.description && <p className="page-heading__description">{currentTool.description}</p>}
               </div>
             )}
@@ -192,25 +288,12 @@ function App() {
               <PageErrorBoundary key={pathname}>
                 <Suspense fallback={<PageSkeleton />}>
                   <Routes>
-                    <Route path="/" element={<FrontPage />} />
-                    <Route path="/timestamp" element={<TimestampPage />} />
-                    <Route path="/datecalc" element={<DateCalcPage />} />
-                    <Route path="/random" element={<RandomPage />} />
-                    <Route path="/uuid" element={<UuidPage />} />
-                    <Route path="/compare" element={<ComparePage />} />
-                    <Route path="/json" element={<JsonPage />} />
-                    <Route path="/encoder" element={<EncoderPage />} />
-                    <Route path="/kcal" element={<KcalCalcPage />} />
-                    <Route path="/code" element={<CodeCalcPage />} />
-                    <Route path="/sqlfmt" element={<SQLFmtPage />} />
-                    <Route path="/textproc" element={<TextProcPage />} />
-                    <Route path="/lottery" element={<LotteryPage />} />
+                    <Route path="/" element={<FrontPage favorites={favoritePaths} recent={recentPaths} />} />
+                    {tools.map((tool) => {
+                      const Page = toolPages.get(tool.path)!;
+                      return <Route key={tool.path} path={tool.path} element={<Page />} />;
+                    })}
                     <Route path="/about" element={<AboutPage {...pwaInstall} />} />
-                    <Route path="/lazygo" element={<LazyGoPage />} />
-                    <Route path="/pricecalc" element={<PriceCalcPage />} />
-                    <Route path="/jwt" element={<JwtPage />} />
-                    <Route path="/imagecompress" element={<ImageCompressPage />} />
-                    <Route path="/qrcode" element={<BarcodePage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </Suspense>
@@ -219,7 +302,7 @@ function App() {
           </div>
         </main>
       </div>
-      <ToastContainer theme={prefersDark ? 'dark' : 'light'} limit={3} />
+      <ToastContainer theme={theme.isDark ? 'dark' : 'light'} limit={3} />
     </>
   )
 }

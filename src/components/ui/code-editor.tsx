@@ -1,16 +1,6 @@
 import * as React from 'react';
-import { json } from '@codemirror/lang-json';
-import { foldGutter, HighlightStyle, syntaxHighlighting } from '@codemirror/language';
-import { Annotation, EditorState, StateEffect } from '@codemirror/state';
+import { Annotation, Compartment, EditorState, StateEffect } from '@codemirror/state';
 import { EditorView, lineNumbers, placeholder as editorPlaceholder } from '@codemirror/view';
-import { tags } from '@lezer/highlight';
-
-const codeEditorHighlightStyle = HighlightStyle.define([
-  { tag: tags.propertyName, color: 'var(--ui-syntax-key)' },
-  { tag: tags.string, color: 'var(--ui-syntax-string)' },
-  { tag: tags.number, color: 'var(--ui-syntax-number)' },
-  { tag: [tags.bool, tags.null], color: 'var(--ui-syntax-literal)' },
-]);
 
 const externalChangeAnnotation = Annotation.define<boolean>();
 
@@ -49,6 +39,8 @@ export const CodeEditor = ({
   const editorHostRef = React.useRef<HTMLDivElement | null>(null);
   const editorViewRef = React.useRef<EditorView | null>(null);
 
+  const [languageCompartment] = React.useState(() => new Compartment());
+
   const setShellNode = React.useCallback((node: HTMLDivElement | null) => {
     shellRef.current = node;
     if (resizeRef) {
@@ -63,6 +55,7 @@ export const CodeEditor = ({
       EditorState.readOnly.of(readOnly),
       EditorView.editable.of(!readOnly),
       EditorView.contentAttributes.of({ spellcheck: spellCheck ? 'true' : 'false', 'aria-label': ariaLabel }),
+      languageCompartment.of([]),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && !update.transactions.some((transaction) => transaction.annotation(externalChangeAnnotation))) {
           onChange(update.state.doc.toString());
@@ -74,20 +67,8 @@ export const CodeEditor = ({
       next.push(EditorView.lineWrapping);
     }
 
-    if (language === 'json') {
-      next.push(json());
-
-      if (enableLanguageHighlight) {
-        next.push(syntaxHighlighting(codeEditorHighlightStyle));
-      }
-
-      if (enableLanguageFolding) {
-        next.push(foldGutter());
-      }
-    }
-
     return next;
-  }, [ariaLabel, enableLanguageFolding, enableLanguageHighlight, language, lineWrapping, onChange, readOnly, spellCheck]);
+  }, [ariaLabel, languageCompartment, lineWrapping, onChange, readOnly, spellCheck]);
 
   const initialEditor = React.useRef({ value, extensions });
   const skippedInitialReconfigure = React.useRef(false);
@@ -112,6 +93,30 @@ export const CodeEditor = ({
       editorViewRef.current = null;
     };
   }, []);
+
+  React.useEffect(() => {
+    const view = editorViewRef.current;
+    if (!view) {
+      return;
+    }
+    if (language !== 'json') {
+      view.dispatch({ effects: languageCompartment.reconfigure([]) });
+      return;
+    }
+    let cancelled = false;
+    void import('./code-editor-json').then(({ createJsonExtensions }) => {
+      if (cancelled || !editorViewRef.current) {
+        return;
+      }
+      editorViewRef.current.dispatch({
+        effects: languageCompartment.reconfigure(createJsonExtensions({
+          highlight: enableLanguageHighlight,
+          folding: enableLanguageFolding,
+        })),
+      });
+    }).catch((error) => console.error(error));
+    return () => { cancelled = true; };
+  }, [enableLanguageFolding, enableLanguageHighlight, language, languageCompartment]);
 
   React.useEffect(() => {
     if (!editorViewRef.current) {

@@ -153,8 +153,14 @@ export default defineConfig({
                         return;
                     }
 
-                    if (packageName.startsWith('@codemirror/') || packageName.startsWith('@lezer/')) {
-                        return 'vendor-codemirror';
+                    if (packageName === '@codemirror/view' || packageName === '@codemirror/state' || packageName === 'style-mod' || packageName === 'w3c-keyname' || packageName === 'crelt') {
+                        return 'vendor-codemirror-core';
+                    }
+                    if (packageName === '@codemirror/language' || packageName === '@lezer/common' || packageName === '@lezer/highlight' || packageName === '@lezer/lr') {
+                        return 'vendor-codemirror-language';
+                    }
+                    if (packageName === '@codemirror/commands' || packageName === '@codemirror/merge') {
+                        return 'vendor-codemirror-merge';
                     }
                     if (packageName === 'sql-formatter') {
                         return 'vendor-sqlfmt';

@@ -98,7 +98,14 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .page-shell--form { max-width: 960px; }
 .page-shell--about { max-width: 840px; }
 .page-heading { margin-bottom: 24px; }
-.page-heading h1 { font-size: clamp(1.65rem, 2.5vw, 2.15rem); font-weight: 600; line-height: 1.3; margin: 0 0 6px; }
+.page-heading__title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
+.page-heading h1 { font-size: clamp(1.65rem, 2.5vw, 2.15rem); font-weight: 600; line-height: 1.3; margin: 0; }
+.page-favorite-button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; padding: 0; border: 1px solid transparent; border-radius: var(--ui-radius-control); background: transparent; color: var(--ui-text-muted); cursor: pointer; }
+.page-favorite-button:hover { border-color: var(--ui-border); background: var(--ui-surface-soft); color: var(--ui-text); }
+.page-favorite-button.is-active { color: var(--ui-accent); }
+.page-favorite-button.is-active svg { fill: currentColor; }
+.page-favorite-button svg { width: 17px; height: 17px; }
+.page-error { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .page-heading__description { max-width: 68ch; margin: 0; color: var(--ui-text-muted); font-size: .8125rem; line-height: 1.7; }
 .page-workspace { min-width: 0; }
 .page-workspace--editor { display: flex; flex-direction: column; }
@@ -115,6 +122,9 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .app-skip-link:focus { top: 12px; }
 .app-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .app-nav-toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; background: transparent; border: 1px solid var(--ui-control-border); border-radius: var(--ui-radius-control); color: var(--ui-text); cursor: pointer; }
+.app-theme-toggle { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; padding: 0; border: 1px solid var(--ui-control-border); border-radius: var(--ui-radius-control); background: var(--ui-surface-soft); color: var(--ui-text-muted); cursor: pointer; }
+.app-theme-toggle:hover { border-color: var(--ui-control-border-hover); color: var(--ui-text); }
+.app-theme-toggle svg { width: 17px; height: 17px; }
 .app-nav-toggle-icon { display: flex; flex-direction: column; gap: 5px; width: 18px; }
 .app-nav-toggle-icon span { width: 100%; height: 1.5px; background: currentColor; }
 .app-mobile-drawer-layer { position: fixed; inset: 0; z-index: 100; }
@@ -217,6 +227,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 800px) {
     .app-shell-header-row { padding: 0 20px; gap: .5rem; }
+    .app-theme-toggle { width: 44px; height: 44px; }
     .app-sidebar { display: none; }
     .app-nav-toggle { display: inline-flex; }
     .app-layout { display: block; }
@@ -233,6 +244,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     .tool-directory-copy > span { font-size: .8125rem; }
     .tool-directory-arrow { margin-left: auto; }
     .section-heading { flex-wrap: wrap; gap: 4px; }
+    .page-favorite-button { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
@@ -241,7 +253,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     .app-mobile-drawer-backdrop { backdrop-filter: none; background: #101828a6; }
 }
 @media (prefers-contrast: more) {
-    :root { --ui-border: #8c919a; --ui-border-strong: #535a65; --ui-text-muted: #424956; }
+    :root, :root[data-theme] { --ui-border: #8c919a; --ui-border-strong: #535a65; --ui-text-muted: #424956; }
 }
 
 .tool-nav-tooltip { z-index: 90; padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-surface-strong); color: var(--ui-text); font-size: .8125rem; box-shadow: var(--ui-shadow); }
