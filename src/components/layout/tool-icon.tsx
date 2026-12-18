@@ -29,6 +29,7 @@ const paths: Record<string, string> = {
   sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M4.93 19.07l1.41-1.41 M17.66 6.34l1.41-1.41',
   moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z',
   auto: 'M4 5h16v12H4z M9 20h6 M12 17v3',
+  close: 'M6 6l12 12 M18 6L6 18',
 };
 
 export default function ToolIcon({ name, className }: { name: string; className?: string }) {

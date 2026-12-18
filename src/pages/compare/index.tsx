@@ -1,11 +1,14 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
 
 import { Button, ButtonGroup, ButtonToolbar } from '@/components/ui';
 import CodeMergeView from '@/components/ui/code-merge-view';
+import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { useTextareaResize } from '@/hooks/use-basic';
 import { useStoredState } from '@/hooks/use-stored-state';
 import {
   buildRuleDiff,
+  formatRuleDiffText,
   MAX_RULE_DIFF_ROWS,
   normalizeParsedJson,
   normalizeTextForCompare,
@@ -25,6 +28,9 @@ const ComparePage: React.FC = () => {
   const [leftValue, setLeftValue] = useStoredTextareaState('compare.left');
   const [rightValue, setRightValue] = useStoredTextareaState('compare.right');
   const [differenceCount, setDifferenceCount] = useState(0);
+  const [clearTarget, setClearTarget] = useState<'left' | 'right' | null>(null);
+  const [copiedDiff, setCopiedDiff] = useState(false);
+  const copyTimer = useRef<number | null>(null);
   const deferredLeft = useDeferredValue(leftValue);
   const deferredRight = useDeferredValue(rightValue);
   const rulesActive = mode === 'json' || ignoreBlankLines || compareAfterSort;
@@ -68,6 +74,37 @@ const ComparePage: React.FC = () => {
     ? ''
     : [leftJson?.kind === 'invalid' && '左侧', rightJson?.kind === 'invalid' && '右侧'].filter(Boolean).join('、');
   const displayDifferenceCount = rulesActive ? ruleDiff?.count ?? 0 : differenceCount;
+
+  useEffect(() => () => {
+    if (copyTimer.current !== null) {
+      window.clearTimeout(copyTimer.current);
+    }
+  }, []);
+
+  const swapSides = () => {
+    const previousLeft = leftValue;
+    setLeftValue(rightValue);
+    setRightValue(previousLeft);
+  };
+
+  const clearSide = () => {
+    if (clearTarget === 'left') setLeftValue('');
+    if (clearTarget === 'right') setRightValue('');
+    setClearTarget(null);
+  };
+
+  const copyDiff = () => {
+    const text = formatRuleDiffText(normalizedLeft, normalizedRight);
+    if (!text) return;
+    void navigator.clipboard.writeText(text).then(() => {
+      setCopiedDiff(true);
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopiedDiff(false), 1600);
+    }).catch((error: unknown) => {
+      console.error(error);
+      toast.error('无法写入剪贴板，请检查浏览器的剪贴板权限后重试。', { autoClose: 6000 });
+    });
+  };
 
   return (
     <div className="compare-page">
@@ -135,6 +172,15 @@ const ComparePage: React.FC = () => {
               </Button>
             </ButtonGroup>
           )}
+
+          <ButtonGroup>
+            <Button variant="light" className="border" onClick={swapSides} disabled={!leftValue && !rightValue}>交换左右</Button>
+            <Button variant="light" className="border" onClick={() => setClearTarget('left')} disabled={!leftValue}>清空左侧</Button>
+            <Button variant="light" className="border" onClick={() => setClearTarget('right')} disabled={!rightValue}>清空右侧</Button>
+            <Button variant="light" className="border" onClick={copyDiff} disabled={displayDifferenceCount === 0}>
+              {copiedDiff ? '已复制差异' : '复制差异'}
+            </Button>
+          </ButtonGroup>
         </ButtonToolbar>
 
         <div className="compare-page__summary" role="status" aria-live="polite">
@@ -166,6 +212,15 @@ const ComparePage: React.FC = () => {
           )}
         </section>
       )}
+
+      <ConfirmDialog
+        open={clearTarget !== null}
+        title={clearTarget === 'left' ? '清空左侧内容' : '清空右侧内容'}
+        message="清空后内容将从编辑区移除，且无法通过编辑器撤销。"
+        confirmLabel="清空"
+        onConfirm={clearSide}
+        onCancel={() => setClearTarget(null)}
+      />
     </div>
   );
 };

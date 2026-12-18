@@ -5,11 +5,13 @@ import { prefetchToolPage, tools, toolGroups, type Tool } from '@/components/lay
 type FrontPageProps = {
   favorites: string[];
   recent: string[];
+  onClearRecent: () => void;
+  onRemoveFavorite: (path: string) => void;
 };
 
-function DirectoryItem({ tool }: { tool: Tool }) {
+function DirectoryItem({ tool, onRemove }: { tool: Tool; onRemove?: () => void }) {
   const prefetch = () => prefetchToolPage(tool.path);
-  return (
+  const link = (
     <Link
       className="tool-directory-item"
       to={tool.path}
@@ -19,20 +21,45 @@ function DirectoryItem({ tool }: { tool: Tool }) {
     >
       <span className="tool-directory-icon"><ToolIcon name={tool.icon} /></span>
       <span className="tool-directory-copy"><strong>{tool.title}</strong><span>{tool.description}</span></span>
-      <ToolIcon name="arrow" className="tool-directory-arrow" />
+      {!onRemove && <ToolIcon name="arrow" className="tool-directory-arrow" />}
     </Link>
+  );
+  if (!onRemove) return link;
+  return (
+    <div className="tool-directory-item-wrap">
+      {link}
+      <button
+        type="button"
+        className="tool-directory-remove"
+        aria-label={`取消收藏${tool.title}`}
+        title="取消收藏"
+        onClick={onRemove}
+      >
+        <ToolIcon name="close" />
+      </button>
+    </div>
   );
 }
 
-function ToolGrid({ items }: { items: Tool[] }) {
-  return <div className="tool-directory-grid">{items.map((tool) => <DirectoryItem key={tool.path} tool={tool} />)}</div>;
+function ToolGrid({ items, onRemoveFavorite }: { items: Tool[]; onRemoveFavorite?: (path: string) => void }) {
+  return (
+    <div className="tool-directory-grid">
+      {items.map((tool) => (
+        <DirectoryItem
+          key={tool.path}
+          tool={tool}
+          onRemove={onRemoveFavorite ? () => onRemoveFavorite(tool.path) : undefined}
+        />
+      ))}
+    </div>
+  );
 }
 
 function toolListFromPaths(paths: string[]) {
   return paths.map((path) => tools.find((tool) => tool.path === path)).filter((tool): tool is Tool => Boolean(tool));
 }
 
-export default function FrontPage({ favorites, recent }: FrontPageProps) {
+export default function FrontPage({ favorites, recent, onClearRecent, onRemoveFavorite }: FrontPageProps) {
   const favoriteTools = toolListFromPaths(favorites);
   const recentTools = toolListFromPaths(recent).filter((tool) => !favorites.includes(tool.path));
   return (
@@ -41,14 +68,17 @@ export default function FrontPage({ favorites, recent }: FrontPageProps) {
         <div className="section-heading"><h1 id="tool-directory-title">全部工具</h1><span>{tools.length} 个工具</span></div>
         {recentTools.length > 0 && (
           <div className="directory-group">
-            <h2>最近使用</h2>
+            <div className="directory-group__heading">
+              <h2>最近使用</h2>
+              <button type="button" className="directory-group__action" onClick={onClearRecent}>清空最近使用</button>
+            </div>
             <ToolGrid items={recentTools} />
           </div>
         )}
         {favoriteTools.length > 0 && (
           <div className="directory-group">
             <h2>收藏工具</h2>
-            <ToolGrid items={favoriteTools} />
+            <ToolGrid items={favoriteTools} onRemoveFavorite={onRemoveFavorite} />
           </div>
         )}
         {toolGroups.map((group) => (

@@ -288,7 +288,14 @@ function App() {
               <PageErrorBoundary key={pathname}>
                 <Suspense fallback={<PageSkeleton />}>
                   <Routes>
-                    <Route path="/" element={<FrontPage favorites={favoritePaths} recent={recentPaths} />} />
+                    <Route path="/" element={(
+                      <FrontPage
+                        favorites={favoritePaths}
+                        recent={recentPaths}
+                        onClearRecent={() => setRecentPaths([])}
+                        onRemoveFavorite={(path) => setFavoritePaths((previous) => previous.filter((item) => item !== path))}
+                      />
+                    )} />
                     {tools.map((tool) => {
                       const Page = toolPages.get(tool.path)!;
                       return <Route key={tool.path} path={tool.path} element={<Page />} />;

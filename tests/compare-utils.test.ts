@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   buildRuleDiff,
+  formatRuleDiffText,
   normalizeParsedJson,
   normalizeTextForCompare,
   parseJsonInput,
@@ -33,4 +34,16 @@ test('rule diff reports changed line counts and preview rows', () => {
   const same = buildRuleDiff('a\nb', 'a\nb');
   assert.equal(same.rows.length, 0);
   assert.equal(buildRuleDiff('a\n\nb', 'a\nb').count, 1);
+});
+
+test('rule diff text formatting is not truncated and includes removed/added markers', () => {
+  assert.equal(formatRuleDiffText('a\nb', 'a\nc'), '- b\n+ c');
+  const largeLeft = Array.from({ length: 250 }, (_, index) => `old-${index}`).join('\n');
+  const largeRight = Array.from({ length: 250 }, (_, index) => `new-${index}`).join('\n');
+  const diff = buildRuleDiff(largeLeft, largeRight);
+  assert.equal(diff.truncated, true);
+  assert.equal(diff.rows.length, 200);
+  const text = formatRuleDiffText(largeLeft, largeRight);
+  assert.equal(text.split('\n').length, 500);
+  assert.ok(text.includes('- old-249') && text.includes('+ new-249'));
 });

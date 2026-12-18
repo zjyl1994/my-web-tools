@@ -32,6 +32,8 @@ body,
 
 :root {
     --app-header-height: max(52px, 3.25rem);
+    --app-sidebar-width-collapsed: 64px;
+    --app-sidebar-width-expanded: 172px;
 }
 
 body {
@@ -75,11 +77,11 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 }
 .app-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 700; text-decoration: none; }
 .app-brand img { border-radius: 8px; }
-.app-layout { display: grid; grid-template-columns: 64px minmax(0, 1fr); width: 100%; }
-.app-layout.is-sidebar-expanded { grid-template-columns: 208px minmax(0, 1fr); }
+.app-layout { display: grid; grid-template-columns: var(--app-sidebar-width-collapsed) minmax(0, 1fr); width: 100%; }
+.app-layout.is-sidebar-expanded { grid-template-columns: var(--app-sidebar-width-expanded) minmax(0, 1fr); }
 .app-sidebar { position: sticky; top: var(--app-header-height); height: calc(100dvh - var(--app-header-height)); overflow-y: auto; overscroll-behavior: contain; padding: 16px 10px; border-right: 1px solid var(--ui-border); background: var(--ui-background); scrollbar-width: none; }
 .app-sidebar::-webkit-scrollbar { display: none; }
-.app-sidebar-toggle { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 40px; padding: 8px 12px; margin: 0 0 12px; border: 0; border-radius: var(--ui-radius-control); background: transparent; color: var(--ui-text-muted); font: inherit; font-size: .8125rem; cursor: pointer; }
+.app-sidebar-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; margin: 0 0 12px; border: 0; border-radius: var(--ui-radius-control); background: transparent; color: var(--ui-text-muted); font: inherit; font-size: .8125rem; cursor: pointer; }
 .app-sidebar-toggle:hover { color: var(--ui-text); background: var(--ui-hover); }
 .app-sidebar-toggle svg { width: 17px; height: 17px; flex-shrink: 0; }
 .app-layout:not(.is-sidebar-expanded) .app-sidebar .tool-nav-link,
@@ -90,8 +92,8 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .app-layout:not(.is-sidebar-expanded) .app-sidebar .tool-nav-group { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--ui-border); }
 .tool-navigation { display: flex; flex-direction: column; gap: 4px; }
 .tool-nav-group { margin-top: 20px; }
-.tool-nav-group-label { padding: 0 12px 8px; font-size: .75rem; color: var(--ui-text-muted); font-weight: 600; }
-.tool-nav-link { display: flex; align-items: center; gap: 11px; min-height: 40px; margin: 2px 0; padding: 8px 12px; border-radius: var(--ui-radius-control); color: var(--ui-text-muted); font-size: .8125rem; text-decoration: none; transition: background-color .15s, color .15s; }
+.tool-nav-group-label { padding: 0 10px 8px; font-size: .75rem; color: var(--ui-text-muted); font-weight: 600; }
+.tool-nav-link { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 2px 0; padding: 8px 10px; border-radius: var(--ui-radius-control); color: var(--ui-text-muted); font-size: .8125rem; text-decoration: none; transition: background-color .15s, color .15s; }
 .tool-nav-link svg { width: 17px; height: 17px; flex-shrink: 0; }
 .tool-nav-link:hover { color: var(--ui-text); background: var(--ui-hover); }
 .tool-nav-link.is-active { background: var(--ui-accent-soft); color: var(--ui-accent); font-weight: 600; }
@@ -143,8 +145,17 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .section-heading > span { font-size: .8125rem; color: var(--ui-text-muted); }
 .directory-group + .directory-group { margin-top: 22px; }
 .directory-group h2 { margin: 0 0 10px; font-size: .8125rem; font-weight: 500; color: var(--ui-text-muted); }
+.directory-group__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.directory-group__heading h2 { margin: 0; }
+.directory-group__action { appearance: none; border: 0; padding: 0; background: transparent; color: var(--ui-text-muted); font: inherit; font-size: .75rem; cursor: pointer; }
+.directory-group__action:hover, .directory-group__action:focus-visible { color: var(--ui-accent); }
 .tool-directory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .tool-directory-item { display: flex; align-items: flex-start; gap: 12px; padding: 18px 16px; background: var(--ui-surface-strong); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.tool-directory-item-wrap { position: relative; min-width: 0; }
+.tool-directory-item-wrap .tool-directory-item { height: 100%; padding-right: 44px; }
+.tool-directory-remove { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--ui-radius-control); background: transparent; color: var(--ui-text-muted); cursor: pointer; }
+.tool-directory-remove:hover, .tool-directory-remove:focus-visible { background: var(--ui-surface-soft); color: var(--ui-text); }
+.tool-directory-remove svg { width: 14px; height: 14px; }
 .tool-directory-item:hover { border-color: var(--ui-border-strong); box-shadow: 0 3px 12px #10182808; }
 .tool-directory-item:hover .tool-directory-arrow { color: var(--ui-accent); }
 .tool-directory-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; background: var(--ui-surface-soft); border-radius: 8px; color: var(--ui-text-muted); }
@@ -247,7 +258,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     .tool-directory-copy > span { font-size: .8125rem; }
     .tool-directory-arrow { margin-left: auto; }
     .section-heading { flex-wrap: wrap; gap: 4px; }
-    .page-favorite-button { width: 40px; height: 40px; }
+    .page-favorite-button { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
@@ -296,3 +307,8 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .notfound-page h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
 .notfound-page p { margin: 0; }
 .notfound-page .ui-button { text-decoration: none; }
+
+@media (pointer: coarse) {
+    .page-favorite-button { width: 44px; height: 44px; }
+    .tool-directory-remove { width: 40px; height: 40px; }
+}

@@ -325,8 +325,15 @@ textarea.ui-control {
   color: var(--ui-text-muted);
 }
 
-.ui-code-editor .cm-gutterElement {
-  padding: 0 0.55rem 0 0.75rem;
+.ui-code-editor .cm-gutters .cm-lineNumbers .cm-gutterElement {
+  min-width: 18px;
+  padding: 0 4px;
+}
+
+.ui-code-editor .cm-gutters .cm-foldGutter .cm-gutterElement {
+  min-width: 14px;
+  padding: 0 2px;
+  text-align: center;
 }
 
 .ui-code-editor .cm-activeLine,

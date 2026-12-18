@@ -16,6 +16,7 @@
 .timestamp-zone-switch__label { transition: color .16s ease; user-select: none; }
 .timestamp-zone-switch__label.is-active { color: var(--ui-text); font-weight: 600; }
 .timestamp-zone-switch__control { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; width: 40px; height: 22px; padding: 0; border: 1px solid var(--ui-control-border); border-radius: 999px; background: var(--ui-surface-soft); cursor: pointer; transition: background-color .16s ease, border-color .16s ease; }
+.timestamp-zone-switch__control::before { content: ''; position: absolute; inset: -11px -2px; }
 .timestamp-zone-switch__control[aria-checked="true"] { background: var(--ui-accent); border-color: var(--ui-accent); }
 .timestamp-zone-switch__thumb { position: absolute; top: 50%; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--ui-text-muted); transform: translateY(-50%); transition: transform .16s ease, background-color .16s ease; }
 .timestamp-zone-switch__control[aria-checked="true"] .timestamp-zone-switch__thumb { background: var(--ui-on-accent); transform: translate(18px, -50%); }

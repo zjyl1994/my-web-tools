@@ -83,7 +83,7 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => {
   return prototype === Object.prototype || prototype === null;
 };
 
-export const buildRuleDiff = (leftText: string, rightText: string): RuleDiff => {
+export const buildRuleDiff = (leftText: string, rightText: string, maxRows = MAX_RULE_DIFF_ROWS): RuleDiff => {
   const leftDoc = Text.of(leftText.split('\n'));
   const rightDoc = Text.of(rightText.split('\n'));
   const chunks = Chunk.build(leftDoc, rightDoc, { scanLimit: 500 });
@@ -98,7 +98,7 @@ export const buildRuleDiff = (leftText: string, rightText: string): RuleDiff => 
       const endLine = leftDoc.lineAt(chunk.endA).number;
       for (let line = startLine; line <= endLine; line += 1) {
         totalRows += 1;
-        if (rows.length < MAX_RULE_DIFF_ROWS) {
+        if (rows.length < maxRows) {
           rows.push({ type: 'removed', text: leftDoc.line(line).text });
         }
       }
@@ -108,7 +108,7 @@ export const buildRuleDiff = (leftText: string, rightText: string): RuleDiff => 
       const endLine = rightDoc.lineAt(chunk.endB).number;
       for (let line = startLine; line <= endLine; line += 1) {
         totalRows += 1;
-        if (rows.length < MAX_RULE_DIFF_ROWS) {
+        if (rows.length < maxRows) {
           rows.push({ type: 'added', text: rightDoc.line(line).text });
         }
       }
@@ -116,4 +116,11 @@ export const buildRuleDiff = (leftText: string, rightText: string): RuleDiff => 
   }
 
   return { count, rows, truncated: totalRows > rows.length };
+};
+
+export const formatRuleDiffText = (leftText: string, rightText: string) => {
+  const diff = buildRuleDiff(leftText, rightText, Number.POSITIVE_INFINITY);
+  return diff.rows
+    .map((row) => `${row.type === 'removed' ? '-' : '+'} ${row.text}`)
+    .join('\n');
 };
