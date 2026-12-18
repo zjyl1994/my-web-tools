@@ -35,6 +35,7 @@
   --ui-radius-pill: 999px;
   --ui-shadow: 0 2px 4px rgba(20, 30, 50, 0.025);
   --ui-button-row-gap: 0.5rem;
+  --ui-pattern-dot: rgb(123 141 168 / 32%);
 }
 
 *,
