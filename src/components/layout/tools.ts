@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 
 export const toolGroups = ['通用工具', '开发与文本', '图片与分享', '日常计算'] as const;
-export type ToolGroup = typeof toolGroups[number];
+type ToolGroup = typeof toolGroups[number];
 export type Tool = {
   path: string;
   title: string;

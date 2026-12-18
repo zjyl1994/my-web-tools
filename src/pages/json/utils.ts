@@ -3,7 +3,7 @@ import { Base64 } from 'js-base64';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { ActionInputError } from '../../utils/action-error.ts';
 
-export const deepParse = (s: string): unknown => LosslessJSON.parse(s, (_, v) => {
+const deepParse = (s: string): unknown => LosslessJSON.parse(s, (_, v) => {
     try {
         return typeof v === 'string' && !/^\d+$/.test(v) ? deepParse(v) : v;
     } catch {
@@ -35,8 +35,63 @@ export const unescape_json = (data: string) => {
 };
 
 export const single_quote = (data: string) => {
-    const quoted = data.replaceAll('"', '\"');
-    return quoted.replaceAll("'", '"');
+    let result = '';
+    let quote: "'" | '"' | null = null;
+
+    for (let index = 0; index < data.length; index += 1) {
+        const character = data[index];
+
+        if (quote === null) {
+            if (character === "'") {
+                quote = "'";
+                result += '"';
+            } else if (character === '"') {
+                quote = '"';
+                result += '"';
+            } else {
+                result += character;
+            }
+            continue;
+        }
+
+        if (quote === '"') {
+            result += character;
+            if (character === '\\') {
+                if (index + 1 < data.length) {
+                    result += data[index + 1];
+                    index += 1;
+                }
+            } else if (character === '"') {
+                quote = null;
+            }
+            continue;
+        }
+
+        if (character === '\\') {
+            const next = data[index + 1];
+            if (next === undefined) {
+                result += '\\\\';
+            } else if (next === "'") {
+                result += "'";
+                index += 1;
+            } else {
+                result += '\\' + next;
+                index += 1;
+            }
+            continue;
+        }
+
+        if (character === '"') {
+            result += '\\"';
+        } else if (character === "'") {
+            result += '"';
+            quote = null;
+        } else {
+            result += character;
+        }
+    }
+
+    return result;
 };
 export const trim_json = (data: string) => {
     const result = extractJsonString(data);
@@ -188,111 +243,6 @@ function extractBase64(str: string): string | null {
         return trimmed;
     }
     return null;
-}
-
-export function is_json(str: string): boolean {
-    try {
-        const result = LosslessJSON.parse(str);
-        return typeof result === "object"
-    } catch {
-        return false;
-    }
-}
-
-export function lossless_parse(str: string): (object) {
-    function reviver(_: string, value: unknown) {
-        if (value instanceof LosslessJSON.LosslessNumber && value.isLosslessNumber) {
-            const numberValue = Number(value.value);
-            return numberValue.toString() == value.value ? numberValue : value.value;
-        } else {
-            return value;
-        }
-    }
-    try {
-        const result = LosslessJSON.parse(str, reviver);
-        return Object(result);
-    } catch (e) {
-        return { "ParseError": String(e) }
-    }
-}
-
-type JsonObject = { [key: string]: any };
-
-// 深度清理空数组和空对象
-function deepCleanEmpty(obj: JsonObject): JsonObject | null {
-    if (Array.isArray(obj)) {
-        // 如果是数组，递归清理每个元素，保留非空的部分
-        const cleanedArray = obj
-            .map((item) => (typeof item === "object" ? deepCleanEmpty(item) : item))
-            .filter((item) => item !== null && item !== undefined);
-
-        return cleanedArray.length > 0 ? cleanedArray : null; // 如果数组为空，返回 null
-    } else if (typeof obj === "object" && obj !== null) {
-        // 如果是对象，递归清理每个键值对，保留非空的部分
-        const cleanedObject: JsonObject = {};
-        for (const key in obj) {
-            if (Object.prototype.hasOwnProperty.call(obj, key)) {
-                const cleanedValue = deepCleanEmpty(obj[key]);
-                if (cleanedValue !== null) {
-                    cleanedObject[key] = cleanedValue;
-                }
-            }
-        }
-        return Object.keys(cleanedObject).length > 0 ? cleanedObject : null; // 如果对象为空，返回 null
-    }
-    // 如果是基本值，直接返回
-    return obj;
-}
-
-// 按关键词过滤对象
-export function filterObjectByKeywordIgnoreCase(obj: JsonObject, keyword: string): object {
-    const result: JsonObject = {};
-    const lowerKeyword = keyword.toLowerCase(); // 将关键词转为小写
-
-    for (const key in obj) {
-        if (Object.prototype.hasOwnProperty.call(obj, key)) {
-            const value = obj[key];
-            const stringValue = String(value).toLowerCase(); // 将 value 转为字符串并忽略大小写
-
-            // 如果 key 包含关键词（忽略大小写），保留
-            if (key.toLowerCase().includes(lowerKeyword)) {
-                result[key] = value;
-            }
-            // 如果 value 的字符串形式包含关键词，保留
-            else if (stringValue.includes(lowerKeyword)) {
-                result[key] = value;
-            }
-            // 如果 value 是对象，递归处理
-            else if (typeof value === "object" && value !== null && !Array.isArray(value)) {
-                const filteredValue = filterObjectByKeywordIgnoreCase(value, keyword);
-                if (filteredValue !== null) {
-                    result[key] = filteredValue;
-                }
-            }
-            // 如果 value 是数组，递归处理数组中的每个元素
-            else if (Array.isArray(value)) {
-                const filteredArray = value
-                    .map((item) =>
-                        typeof item === "object" && item !== null
-                            ? filterObjectByKeywordIgnoreCase(item, keyword)
-                            : String(item).toLowerCase().includes(lowerKeyword) ? item : null
-                    )
-                    .filter((item) => item !== null);
-
-                if (filteredArray.length > 0) {
-                    result[key] = filteredArray;
-                }
-            }
-        }
-    }
-
-    // 深度清理空的对象和数组
-    const cleaned = deepCleanEmpty(result);
-    if (cleaned) {
-        return Object(cleaned);
-    } else {
-        return {}
-    }
 }
 
 export function python_print_to_json(input: string): string {

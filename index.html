@@ -8,9 +8,23 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/site-icons/favicon-16.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f8fa" />
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11161f" />
+  <meta name="theme-color" content="#f7f8fa" />
   <title></title>
+  <script>
+    (() => {
+      try {
+        const stored = JSON.parse(localStorage.getItem('layout.theme') ?? 'null');
+        const preference = stored === 'light' || stored === 'dark' ? stored : 'system';
+        const dark = preference === 'dark'
+          || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#11161f' : '#f7f8fa');
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
 </head>
 
 <body>

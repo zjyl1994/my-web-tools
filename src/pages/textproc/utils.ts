@@ -190,24 +190,3 @@ export const common_suffix = (lines: string[]): string => {
     }
     return suffix;
 };
-
-export const trim_different = (data: string) => {
-    const lines = data.trim().split('\n');
-    if (lines.length === 0) return '';
-    const prefix = common_prefix(lines);
-    const suffix = common_suffix(lines);
-
-    // 移除公共前缀和后缀
-    const result = lines.map(line => {
-        let trimmed = line;
-        if (prefix.length > 0) {
-            trimmed = trimmed.slice(prefix.length);
-        }
-        if (suffix.length > 0) {
-            trimmed = trimmed.slice(0, -suffix.length);
-        }
-        return trimmed;
-    });
-
-    return result.join('\n');
-}

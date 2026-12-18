@@ -42,7 +42,7 @@ export const useCopy = (text: string) => {
     return { copy, copied };
 };
 
-export const usePaste = (setInputValue: (value: string) => void) => {
+const usePaste = (setInputValue: (value: string) => void) => {
     return useCallback(() => {
         return navigator.clipboard.readText()
             .then(text => setInputValue(text))
@@ -53,7 +53,7 @@ export const usePaste = (setInputValue: (value: string) => void) => {
     }, [setInputValue]);
 };
 
-export const useActionCreater = (
+const useActionCreater = (
     inputValue: string,
     setInputValue: (value: string) => void,
     onError?: (message: string) => void,
@@ -100,9 +100,9 @@ export const useBasic = (defaultValue: string, historyType: string, inlineErrors
 
     useSaveStoredValue(storageKey, value, JSON.stringify, reportStorageSaveError);
 
-    const setValue = useCallback((newValue: string) => {
+    const setValue = useCallback((newValue: string, options?: { coalesce?: boolean }) => {
         setActionError('');
-        set(newValue);
+        set(newValue, Boolean(options?.coalesce));
     }, [set]);
 
     const clearActionError = useCallback(() => setActionError(''), []);

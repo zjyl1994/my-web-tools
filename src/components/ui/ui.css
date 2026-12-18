@@ -449,6 +449,23 @@ textarea.ui-control {
   color: #ffffff;
 }
 
+.ui-code-merge-shell.is-diff-hidden .cm-changedLine,
+.ui-code-merge-shell.is-diff-hidden .cm-deletedLine,
+.ui-code-merge-shell.is-diff-hidden .cm-insertedLine,
+.ui-code-merge-shell.is-diff-hidden .cm-changedText,
+.ui-code-merge-shell.is-diff-hidden .cm-deletedText,
+.ui-code-merge-shell.is-diff-hidden .cm-deletedLine del,
+.ui-code-merge-shell.is-diff-hidden .cm-insertedLine ins {
+  background: transparent !important;
+  text-decoration: none !important;
+}
+
+.ui-code-merge-shell.is-diff-hidden .cm-changedLineGutter,
+.ui-code-merge-shell.is-diff-hidden .cm-deletedLineGutter {
+  background: transparent !important;
+  color: var(--ui-text-muted) !important;
+}
+
 .ui-input-group {
   display: flex;
   flex-wrap: wrap;
@@ -866,40 +883,6 @@ select.ui-control { font: inherit; font-size: .875rem; }
   .responsive-actions-menu { display: block; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --ui-background: #11161f;
-    --ui-surface: #1b2230;
-    --ui-surface-strong: #1b2230;
-    --ui-surface-soft: #222c3b;
-    --ui-hover: #2b384a;
-    --ui-border: #3c485b;
-    --ui-border-strong: #7d8ca2;
-    --ui-text: #edf1f7;
-    --ui-text-muted: #b2bed0;
-    --ui-accent: #a4bfff;
-    --ui-accent-soft: #2b3b5d;
-    --ui-accent-hover: #bfd2ff;
-    --ui-on-accent: #111b30;
-    --ui-danger: #ffb3bc;
-    --ui-danger-soft: #442832;
-    --ui-danger-border: #b06b77;
-    --ui-control-border: #7d8ca2;
-    --ui-control-border-hover: #96a3b5;
-    --ui-syntax-key: #7cdecc;
-    --ui-syntax-string: #a4bfff;
-    --ui-syntax-number: #f7c38d;
-    --ui-syntax-literal: #d4b4ff;
-    --ui-checker-base: #1f2937;
-    --ui-checker-tile: #303c4e;
-    --ui-diff-delete-line: #43272e;
-    --ui-diff-add-line: #213b2d;
-    --ui-diff-delete-text: #613642;
-    --ui-diff-add-text: #2a5339;
-    --ui-shadow: 0 2px 4px #00000020;
-  }
-}
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ui-background: #11161f;

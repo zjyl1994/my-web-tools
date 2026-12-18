@@ -1,3 +1,5 @@
+import { createRandomSource } from '../../utils/random.ts';
+
 export const MAX_GENERATION_COUNT = 1000;
 export const MAX_STRING_LENGTH = 256;
 
@@ -14,7 +16,7 @@ export const characterGroups = [
   { id: 'symbols', label: '符号', characters: '!@#$%^&*()-_=+[]{};:,.?' },
 ] as const;
 
-export function validateCount(count: number) {
+function validateCount(count: number) {
   if (!Number.isInteger(count) || count < 1 || count > MAX_GENERATION_COUNT) {
     throw new Error(`生成数量需为 1–${MAX_GENERATION_COUNT} 的整数。`);
   }
@@ -27,28 +29,6 @@ export function generationCountError(text: string) {
   } catch (error) {
     return (error as Error).message;
   }
-}
-
-// Reuse random bytes across a batch; rejection sampling keeps every outcome equally likely.
-function createRandomSource() {
-  const buffer = new Uint32Array(1024);
-  let offset = buffer.length;
-  function nextWord() {
-    if (offset === buffer.length) {
-      crypto.getRandomValues(buffer);
-      offset = 0;
-    }
-    return buffer[offset++];
-  }
-  return (range: bigint) => {
-    const space = 1n << 64n;
-    const limit = space - space % range;
-    let sample: bigint;
-    do {
-      sample = (BigInt(nextWord()) << 32n) | BigInt(nextWord());
-    } while (sample >= limit);
-    return sample % range;
-  };
 }
 
 export function generateNumbers(min: number, max: number, count: number) {

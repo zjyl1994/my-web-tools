@@ -10,7 +10,7 @@ import ActionError from '@/components/ui/action-error';
 import { useStoredList, useStoredState } from '@/hooks/use-stored-state';
 import { useTheme, type ThemePreference } from '@/hooks/use-theme';
 import { usePwaInstall } from '@/hooks/use-pwa-install';
-import { tools, toolGroups, type Tool } from '@/components/layout/tools';
+import { getToolByPath, tools, toolGroups, type Tool } from '@/components/layout/tools';
 import { scheduleIdle } from '@/utils/idle';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -117,7 +117,7 @@ function App() {
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
   const navOpen = navOpenPath === pathname;
-  const currentTool = tools.find((tool) => tool.path === pathname);
+  const currentTool = getToolByPath(pathname);
   const isHome = pathname === '/';
   const isAbout = pathname === '/about';
   const isKnownPath = isHome || isAbout || Boolean(currentTool);

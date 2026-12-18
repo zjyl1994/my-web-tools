@@ -5,13 +5,13 @@ import { countChunkLines } from '../../components/ui/code-merge-diff.ts';
 
 export const MAX_RULE_DIFF_ROWS = 200;
 
-export type JsonParseState =
+type JsonParseState =
   | { kind: 'empty' }
   | { kind: 'valid'; value: unknown }
   | { kind: 'invalid' };
 
-export type RuleDiffRow = { type: 'removed' | 'added'; text: string };
-export type RuleDiff = { count: number; rows: RuleDiffRow[]; truncated: boolean };
+type RuleDiffRow = { type: 'removed' | 'added'; text: string };
+type RuleDiff = { count: number; rows: RuleDiffRow[]; truncated: boolean };
 
 export function parseJsonInput(value: string): JsonParseState {
   if (!value.trim()) {

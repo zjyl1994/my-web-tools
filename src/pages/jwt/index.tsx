@@ -3,11 +3,7 @@ import { useEffect, useState } from 'react';
 import { Form, Button, InputGroup } from '@/components/ui';
 import CopyButton from '@/components/ui/copy-button';
 import { Base64 } from 'js-base64';
-
-interface JwtField {
-    key: string;
-    value: string;
-}
+import { analyzeJwtFields, buildJwtPayload, type JwtField } from './utils';
 
 function formatDateTimeLocal(date: Date) {
     const pad = (value: number) => String(value).padStart(2, '0');
@@ -26,6 +22,8 @@ const JwtPage = () => {
     const [fields, setFields] = useState<JwtField[]>([]);
     const [token, setToken] = useState('');
     const [showSecret, setShowSecret] = useState(false);
+    const [expiryError, setExpiryError] = useState('');
+    const fieldAnalysis = analyzeJwtFields(fields);
 
     const generateToken = async (secret: string, expiresAt: Date | null, fields: JwtField[]) => {
         if (!secret || !expiresAt) return '';
@@ -35,13 +33,7 @@ const JwtPage = () => {
             typ: 'JWT'
         };
 
-        const now = Math.floor(Date.now() / 1000);
-        const payload = {
-            iat: now,
-            nbf: now,
-            exp: Math.floor(expiresAt.getTime() / 1000),
-            ...fields.reduce((acc, { key, value }) => ({ ...acc, [key]: value }), {})
-        };
+        const payload = buildJwtPayload(fields, expiresAt);
 
         const encoder = new TextEncoder();
         const key = await crypto.subtle.importKey(
@@ -84,12 +76,19 @@ const JwtPage = () => {
     const toggleShowSecret = () => setShowSecret(!showSecret);
     const handleExpiresAtChange = (value: string) => {
         if (!value) {
+            setExpiryError('请选择过期时间。');
             return;
         }
         const nextDate = new Date(value);
-        if (Number.isNaN(nextDate.getTime()) || nextDate.getTime() <= Date.now()) {
+        if (Number.isNaN(nextDate.getTime())) {
+            setExpiryError('请输入有效的过期时间。');
             return;
         }
+        if (nextDate.getTime() <= Date.now()) {
+            setExpiryError('过期时间需晚于当前时间。');
+            return;
+        }
+        setExpiryError('');
         setExpiresAt(nextDate);
     };
 
@@ -125,33 +124,46 @@ const JwtPage = () => {
                     min={formatDateTimeLocal(new Date())}
                     step={60}
                     value={formatDateTimeLocal(expiresAt)}
+                    aria-invalid={Boolean(expiryError)}
+                    aria-describedby="jwt-expiry-help"
                     onChange={e => handleExpiresAtChange(e.target.value)}
                 />
-                <p className="ui-helper-text">过期时间需晚于当前时间。</p>
+                <p id="jwt-expiry-help" className={expiryError ? 'ui-field-error' : 'ui-helper-text'} role={expiryError ? 'alert' : undefined}>
+                    {expiryError || '过期时间需晚于当前时间。'}
+                </p>
             </Form.Group>
 
             <Form.Group className="mb-3">
                 <div className="ui-label">自定义字段</div>
                 <div className="mb-2">
-                    {fields.map((field, index) => (
-                        <InputGroup key={index} className="mb-2">
-                            <Form.Control
-                                aria-label={`自定义字段 ${index + 1} 的名称`}
-                                placeholder="字段名"
-                                value={field.key}
-                                onChange={e => updateField(index, e.target.value, field.value)}
-                            />
-                            <Form.Control
-                                aria-label={`自定义字段 ${index + 1} 的值`}
-                                placeholder="字段值"
-                                value={field.value}
-                                onChange={e => updateField(index, field.key, e.target.value)}
-                            />
-                            <Button variant="danger" aria-label={`删除自定义字段 ${index + 1}`} onClick={() => removeField(index)}>
-                                删除
-                            </Button>
-                        </InputGroup>
-                    ))}
+                    {fields.map((field, index) => {
+                        const error = fieldAnalysis.errors[index];
+                        const errorId = `jwt-field-${index}-error`;
+                        return (
+                            <div key={index} className="mb-2">
+                                <InputGroup>
+                                    <Form.Control
+                                        aria-label={`自定义字段 ${index + 1} 的名称`}
+                                        placeholder="字段名"
+                                        value={field.key}
+                                        aria-invalid={Boolean(error)}
+                                        aria-describedby={error ? errorId : undefined}
+                                        onChange={e => updateField(index, e.target.value, field.value)}
+                                    />
+                                    <Form.Control
+                                        aria-label={`自定义字段 ${index + 1} 的值`}
+                                        placeholder="字段值"
+                                        value={field.value}
+                                        onChange={e => updateField(index, field.key, e.target.value)}
+                                    />
+                                    <Button variant="danger" aria-label={`删除自定义字段 ${index + 1}`} onClick={() => removeField(index)}>
+                                        删除
+                                    </Button>
+                                </InputGroup>
+                                {error && <p id={errorId} className="ui-field-error" role="alert">{error}</p>}
+                            </div>
+                        );
+                    })}
                 </div>
                 <Button variant="light" className="border" onClick={addField}>
                     添加字段

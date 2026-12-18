@@ -21,7 +21,8 @@ function decodeLotteryCode(item: unknown) {
 const LotteryGen: React.FC = () => {
     const [codeList, setCodeList] = useStoredList(STORAGE_KEY, decodeLotteryCode, true);
     const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
-    const { value, action } = useBasic(superLottoGen(), '');
+    const [initialCode] = useState(() => superLottoGen());
+    const { value, action } = useBasic(initialCode, '');
 
     const saveCode = () => setCodeList(prev => [...new Set([value, ...prev])]);
 

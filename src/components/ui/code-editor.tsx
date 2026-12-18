@@ -6,10 +6,10 @@ const externalChangeAnnotation = Annotation.define<boolean>();
 
 const cn = (...values: Array<string | false | null | undefined>) => values.filter(Boolean).join(' ');
 
-export type CodeEditorProps = {
+type CodeEditorProps = {
   ariaLabel?: string;
   value: string;
-  onChange: (value: string) => void;
+  onChange: (value: string, options?: { coalesce?: boolean }) => void;
   rows: number;
   resizeRef?: React.MutableRefObject<HTMLElement | null>;
   spellCheck?: boolean;
@@ -58,7 +58,7 @@ export const CodeEditor = ({
       languageCompartment.of([]),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && !update.transactions.some((transaction) => transaction.annotation(externalChangeAnnotation))) {
-          onChange(update.state.doc.toString());
+          onChange(update.state.doc.toString(), { coalesce: true });
         }
       }),
     ];

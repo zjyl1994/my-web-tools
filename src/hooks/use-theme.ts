@@ -11,16 +11,15 @@ const isThemePreference = (value: ThemePreference) => (
 export function useTheme() {
   const prefersDark = usePrefersDark();
   const [preference, setPreference] = useStoredState<ThemePreference>('layout.theme', 'system', isThemePreference);
+  const resolved = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
 
   useLayoutEffect(() => {
-    const root = document.documentElement;
-    if (preference === 'system') {
-      root.removeAttribute('data-theme');
-    } else {
-      root.dataset.theme = preference;
+    document.documentElement.dataset.theme = resolved;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', resolved === 'dark' ? '#11161f' : '#f7f8fa');
     }
-  }, [preference]);
+  }, [resolved]);
 
-  const resolved = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
   return { preference, setPreference, resolved, isDark: resolved === 'dark' };
 }
