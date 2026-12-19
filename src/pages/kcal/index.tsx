@@ -32,7 +32,7 @@ export default function KcalPage() {
       <Form.Group>
         <Form.Label htmlFor="kcal-result">总能量</Form.Label>
         <ControlGroup suffix="大卡" suffixId="kcal-result-unit">
-          <Form.Control id="kcal-result" className="ui-result-field ui-result-field--single" value={totalEnergy === null ? '' : String(totalEnergy)} placeholder="等待有效输入" readOnly aria-describedby={`kcal-result-unit${raw !== null && totalEnergy === null ? ' kcal-overflow' : ''}`} />
+          <Form.Control id="kcal-result" className="ui-result-field ui-result-field--single" value={totalEnergy === null ? '' : String(totalEnergy)} placeholder="—" readOnly aria-describedby={`kcal-result-unit${raw !== null && totalEnergy === null ? ' kcal-overflow' : ''}`} />
         </ControlGroup>
         {raw !== null && totalEnergy === null && <p id="kcal-overflow" className="ui-field-error" role="alert">数值超出可计算范围，请减小输入值。</p>}
       </Form.Group>

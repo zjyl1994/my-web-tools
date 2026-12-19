@@ -1,1 +1,40 @@
-.lottery-result { background: var(--ui-surface-soft); padding: 20px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); overflow-wrap: anywhere; }
+.lottery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  container-type: inline-size;
+}
+.lottery .lottery-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.lottery-heading svg { width: 16px; height: 16px; }
+.lottery-heading .ui-button:disabled { opacity: 1; color: var(--ui-success); }
+.lottery-result {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 1.5cqi, 10px);
+  margin: 24px 0 28px;
+  font-size: clamp(.75rem, 4cqi, 1.25rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.lottery-result span {
+  display: grid;
+  place-items: center;
+  width: min(10cqi, 52px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--ui-on-accent);
+  background: var(--ui-accent);
+}
+.lottery-result .lottery-plus { width: auto; color: var(--ui-text-muted); background: none; }
+.lottery-plus ~ span { background: var(--ui-text); color: var(--ui-surface-strong); }
+.lottery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@container (width < 380px) {
+  .lottery-heading .font-monospace { font-size: .8125rem; }
+  .lottery-actions .ui-button { padding-inline: 4px; }
+}

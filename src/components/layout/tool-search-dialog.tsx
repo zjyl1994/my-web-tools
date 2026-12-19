@@ -32,7 +32,7 @@ export default function ToolSearchDialog({ onClose }: { onClose: () => void }) {
           <Dialog.Popup className="ui-dialog-popup tool-search-popup" initialFocus={input}>
             <div className="ui-dialog__header">
               <Dialog.Title className="ui-dialog__title">搜索工具</Dialog.Title>
-              <Dialog.Close className="ui-close-button" aria-label="关闭搜索" onClick={onClose}>×</Dialog.Close>
+              <Dialog.Close className="ui-close-button" aria-label="关闭搜索">×</Dialog.Close>
             </div>
             <div className="tool-search-body">
               <input
@@ -40,7 +40,7 @@ export default function ToolSearchDialog({ onClose }: { onClose: () => void }) {
                 className="ui-control"
                 type="search"
                 aria-label="工具名称或用途"
-                placeholder="输入工具名称、拼音首字母或用途…"
+                placeholder="工具名称、拼音首字母或用途"
                 aria-describedby="tool-search-count"
                 value={query}
                 autoComplete="off"
@@ -60,7 +60,7 @@ export default function ToolSearchDialog({ onClose }: { onClose: () => void }) {
                   }
                 }}
               />
-              <p className="ui-helper-text" id="tool-search-count" role="status">{matches.length ? `${matches.length} 个匹配工具` : '没有找到匹配的工具，换个关键词试试。'}</p>
+              <p className="ui-helper-text" id="tool-search-count" role="status">{matches.length ? `${matches.length} 个匹配工具` : '未找到工具'}</p>
               <ul className="tool-search-results">
                 {matches.map((tool, index) => (
                   <li key={tool.path}>

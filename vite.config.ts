@@ -96,7 +96,7 @@ export default defineConfig({
                 name: site.name,
                 short_name: site.shortName,
                 description: site.description,
-                theme_color: 'rgb(248, 249, 250)',
+                theme_color: '#f6f7f9',
                 background_color: 'white',
                 lang: 'zh-CN',
                 start_url: '/',

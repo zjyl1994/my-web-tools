@@ -1,0 +1,77 @@
+.redstone-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: clip;
+}
+.redstone-background i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  background: #cd473b;
+  --step: var(--dot-spacing);
+  --back: calc(-1 * var(--step));
+  box-shadow: var(--step) 0 0 -1px currentColor, var(--back) 0 0 -1px currentColor,
+    0 var(--step) 0 -1px currentColor, 0 var(--back) 0 -1px currentColor;
+  color: var(--ui-accent);
+  opacity: .7;
+  animation: dot-power 110ms ease-out;
+}
+:root[data-theme="dark"] .redstone-background i { filter: drop-shadow(0 0 2px #ff442455); }
+@keyframes dot-power {
+  0% { opacity: .28; background: #8e2018; }
+}
+.redstone-background i.is-fading {
+  animation: dot-fade 900ms ease-out forwards;
+}
+@keyframes dot-fade {
+  100% { opacity: 0; background: #b42118; }
+}
+.redstone-ring {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  animation: redstone-ripple 480ms ease-out both;
+}
+@keyframes redstone-ripple {
+  0% { opacity: 0; color: #ff772e; }
+  12% { opacity: .65; color: #cd473b; }
+  100% { opacity: 0; color: var(--ui-accent); }
+}
+.brand-stone { position: relative; flex: none; display: grid; }
+.brand-pulse {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--ui-accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.app-brand:focus-visible img { filter: brightness(1.75) drop-shadow(0 0 5px #ff372766); }
+@media (hover: hover) {
+  .app-brand:hover img { filter: brightness(1.75) drop-shadow(0 0 5px #ff372766); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .has-spark::after, .brand-stone::before, .brand-stone::after {
+    content: "";
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #ff3828;
+    box-shadow: 7px -4px #ff8759;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .has-spark::after { animation: stone-spark 490ms steps(5); }
+  .brand-stone::before { left: 5px; top: 13px; }
+  .brand-stone::after { right: 8px; top: 10px; }
+  .app-brand:is(:hover, :focus-visible) .brand-stone::before { animation: stone-spark 550ms steps(5); }
+  .app-brand:is(:hover, :focus-visible) .brand-stone::after { animation: stone-spark 620ms steps(5) 120ms; }
+}
+@keyframes stone-spark {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translate(3px, -18px); }
+}

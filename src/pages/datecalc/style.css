@@ -29,12 +29,12 @@
 
 .datecalc-result { display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 8px 12px; justify-content: space-between; padding: 12px 14px; border-radius: var(--ui-radius-control); background: var(--ui-surface-soft); min-height: 102px; }
 .datecalc-result-content { min-width: 0; }
-.datecalc-shift .datecalc-result { background: var(--ui-accent-soft); }
+.datecalc-shift .datecalc-result { background: var(--ui-surface-soft); }
 .datecalc-result-label, .datecalc-result-caption, .datecalc-result-placeholder { color: var(--ui-text-muted); font-size: .8125rem; }
 .datecalc-result-placeholder { margin-top: 4px; }
 .datecalc-result-main { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; font-size: .875rem; }
 .datecalc-result-main strong { font-variant-numeric: tabular-nums; font-size: 1.4rem; font-weight: 650; overflow-wrap: anywhere; }
-.datecalc-shift .datecalc-result-main strong { color: var(--ui-accent); font-size: clamp(1.35rem, 5cqi, 1.85rem); }
+.datecalc-shift .datecalc-result-main strong { color: var(--ui-text); font-size: clamp(1.35rem, 5cqi, 1.85rem); }
 .datecalc-result .datecalc-copy { flex-shrink: 0; width: 36px; min-height: 36px; padding: 0; border-color: transparent; background: transparent; color: var(--ui-text-muted); }
 .datecalc-result .datecalc-copy:is(:hover, :focus-visible) { background: var(--ui-surface-strong); color: var(--ui-accent); }
 .datecalc-copy svg { width: 17px; height: 17px; }

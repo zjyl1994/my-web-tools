@@ -78,3 +78,30 @@
 .compare-rule-diff__sign { flex-shrink: 0; color: var(--ui-text-muted); user-select: none; }
 .compare-rule-diff__row code { font: inherit; }
 .compare-rule-diff__empty { margin: 0; }
+
+@media (max-width: 700px) {
+    .compare-page .ui-code-merge-frame {
+        position: relative;
+        --caption-height: 2rem;
+    }
+    .compare-page .ui-code-merge-header { display: contents; }
+    .compare-page .ui-code-merge-header__item {
+        position: absolute;
+        inset: 0 0 auto;
+        height: var(--caption-height);
+        padding: 4px 10px;
+        font-size: .8125rem;
+        background: var(--ui-surface-soft);
+        border-block: 1px solid var(--ui-border);
+    }
+    .compare-page .ui-code-merge-header__item:last-child { top: 50%; }
+    .compare-page .cm-mergeViewEditors {
+        height: 100%;
+        flex-direction: column;
+    }
+    .compare-page .cm-mergeViewEditor {
+        margin-top: var(--caption-height);
+        min-height: 0;
+        overflow-y: auto;
+    }
+}

@@ -74,15 +74,14 @@ function signedDays(days: number) {
 }
 
 function relativeDays(days: number) {
-  if (days === 0) return '就是今天';
+  if (days === 0) return '今天';
   return days > 0 ? `还有 ${days} 天` : `已过去 ${Math.abs(days)} 天`;
 }
 
-function DateResult({ label, value, caption, placeholder, suffix }: {
+function DateResult({ label, value, caption, suffix }: {
   label: string;
   value: string;
   caption?: string;
-  placeholder: string;
   suffix?: ReactNode;
 }) {
   return <div className="datecalc-result">
@@ -91,7 +90,7 @@ function DateResult({ label, value, caption, placeholder, suffix }: {
       <div aria-live="polite" aria-atomic="true">
         {value
           ? <div className="datecalc-result-main"><strong>{value}</strong>{suffix}</div>
-          : <div className="datecalc-result-placeholder">{placeholder}</div>}
+          : <div className="datecalc-result-placeholder">—</div>}
         {caption && <div className="datecalc-result-caption">{caption}</div>}
       </div>
     </div>
@@ -148,7 +147,7 @@ export default function DateCalcPage() {
               </p>
             </div>
           </div>
-          <DateResult label="推算日期" value={shiftedDate?.value ?? ''} placeholder="输入加减数量后查看结果"
+          <DateResult label="推算日期" value={shiftedDate?.value ?? ''}
             suffix={shiftedDate && <span>{shiftedDate.weekday}</span>}
             caption={shiftedDays !== null ? relativeDays(shiftedDays) : undefined} />
         </Card.Body>
@@ -159,7 +158,7 @@ export default function DateCalcPage() {
         <Card.Body>
           <DateField id="datecalc-target" label="目标日期" value={target} onChange={setTarget} />
           <DateResult label="距今天数" value={targetDays !== null ? signedDays(targetDays) : ''}
-            caption={targetDays !== null ? relativeDays(targetDays) : undefined} placeholder="选择或输入目标日期" />
+            caption={targetDays !== null ? relativeDays(targetDays) : undefined} />
         </Card.Body>
       </Card>
 
@@ -172,8 +171,7 @@ export default function DateCalcPage() {
             <DateField id="datecalc-start" label="开始日期" value={start} onChange={setStart} today={today} />
             <DateField id="datecalc-end" label="结束日期" value={end} onChange={setEnd} today={today} />
           </div>
-          <DateResult label="结束日期 − 开始日期" value={interval !== null ? signedDays(interval) : ''}
-            placeholder="输入两个日期后查看差值" />
+          <DateResult label="结束日期 − 开始日期" value={interval !== null ? signedDays(interval) : ''} />
         </Card.Body>
       </Card>
     </div>

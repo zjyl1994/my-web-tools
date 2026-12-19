@@ -2,3 +2,11 @@
 .records-layout > .ui-card { margin-top: 0; }
 .records-layout .ui-button-group { display: inline-flex; margin-bottom: 8px; }
 @media (max-width: 1180px) { .records-layout { grid-template-columns: 1fr; } }
+
+@media (max-width: 600px) {
+  .ui-table.price-records { min-width: 0; font-size: .8125rem; }
+  .price-records :is(th, td) { padding: 8px 3px; }
+  .price-records th { white-space: nowrap; }
+  .price-records td { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .price-records .btn-close { width: 36px; height: 40px; }
+}

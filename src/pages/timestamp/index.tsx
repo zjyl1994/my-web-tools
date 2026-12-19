@@ -7,11 +7,11 @@ import { convertInput, formatDatetime, formatOffset, parseDatetime, parseTimesta
 import type { TimestampUnit, TimeZone } from './utils';
 import './style.css';
 
-function CopyValue({ id, label, value, placeholder = '等待输入' }: { id: string; label: string; value: string; placeholder?: string }) {
+function CopyValue({ id, label, value }: { id: string; label: string; value: string }) {
   return <div className="timestamp-output">
     <Form.Label htmlFor={id}>{label}</Form.Label>
-    <ControlGroup end={<CopyButton text={value} disabled={!value} label={`复制${label}`} ariaLabel={`复制${label}`} iconOnly className="timestamp-copy-button" />}>
-      <Form.Control id={id} className="font-monospace" value={value} placeholder={placeholder} readOnly />
+    <ControlGroup end={value ? <CopyButton text={value} label={`复制${label}`} ariaLabel={`复制${label}`} iconOnly className="timestamp-copy-button" /> : null}>
+      <Form.Control id={id} className="font-monospace" value={value} placeholder="—" readOnly />
     </ControlGroup>
   </div>;
 }
@@ -69,15 +69,13 @@ export default function TimestampPage() {
         <Card>
           <Card.Header><h2>时间戳 → 日期时间</h2></Card.Header>
           <Card.Body>
-            <div className="timestamp-input-heading"><Form.Label htmlFor="timestamp-input">Unix 时间戳</Form.Label></div>
-            <ControlGroup end={
+            <div className="timestamp-input-heading"><Form.Label htmlFor="timestamp-input">Unix 时间戳</Form.Label>
               <select aria-label="时间戳单位" className="ui-control" value={unit} onChange={(event) => setUnit(event.target.value as TimestampUnit)}>
                 <option value="auto">自动识别</option><option value="seconds">秒（s）</option><option value="milliseconds">毫秒（ms）</option>
               </select>
-            }>
-              <Form.Control id="timestamp-input" className="font-monospace" value={timestamp} onChange={(event) => setTimestamp(event.target.value)} placeholder="例如 1700000000 或 1700000000000" aria-invalid={Boolean(timestampConversion.error)} aria-describedby="timestamp-input-help" autoComplete="off" spellCheck={false} />
-            </ControlGroup>
-            <p id="timestamp-input-help" className={`ui-helper-text${timestampConversion.error ? ' text-danger' : ''}`} aria-live="polite">{timestampConversion.error || (parsedTimestamp ? `当前按${parsedTimestamp.unit === 'seconds' ? '秒' : '毫秒'}解析 · ${formatOffset(parsedTimestamp.milliseconds, zone)}` : '支持秒或毫秒；较早日期建议手动指定单位。')}</p>
+            </div>
+            <Form.Control id="timestamp-input" className="font-monospace" value={timestamp} onChange={(event) => setTimestamp(event.target.value)} placeholder={unit === 'milliseconds' ? '1700000000000' : '1700000000'} aria-invalid={Boolean(timestampConversion.error)} aria-describedby="timestamp-input-help" autoComplete="off" spellCheck={false} />
+            <p id="timestamp-input-help" className={`ui-helper-text${timestampConversion.error ? ' text-danger' : ''}`} aria-live="polite">{timestampConversion.error || (parsedTimestamp ? `${parsedTimestamp.unit === 'seconds' ? '秒' : '毫秒'} · ${formatOffset(parsedTimestamp.milliseconds, zone)}` : '早期时间戳需确认单位')}</p>
             <ButtonToolbar><Button onClick={() => { const value = Date.now(); setTimestamp(String(unit === 'milliseconds' ? value : Math.floor(value / 1000))); }}>填入当前时间</Button><Button disabled={!timestamp} onClick={() => setTimestamp('')}>清空</Button></ButtonToolbar>
             <div className="timestamp-results">
               <CopyValue id="timestamp-date-result" label={`日期时间（${zone === 'utc' ? 'UTC' : '本地'}）`} value={parsedTimestamp ? formatDatetime(parsedTimestamp.milliseconds, zone) : ''} />
@@ -90,7 +88,7 @@ export default function TimestampPage() {
           <Card.Body>
             <div className="timestamp-input-heading"><Form.Label htmlFor="datetime-input">日期时间</Form.Label></div>
             <Form.Control id="datetime-input" className="font-monospace" value={datetime} onChange={(event) => setDatetime(event.target.value)} placeholder="YYYY-MM-DD HH:mm:ss.SSS" aria-invalid={Boolean(datetimeConversion.error)} aria-describedby="datetime-input-help" autoComplete="off" spellCheck={false} />
-            <p id="datetime-input-help" className={`ui-helper-text${datetimeConversion.error ? ' text-danger' : ''}`} aria-live="polite">{datetimeConversion.error || '输入后实时转换；可省略时分秒，或粘贴带时区的 ISO 日期。'}</p>
+            <p id="datetime-input-help" className={`ui-helper-text${datetimeConversion.error ? ' text-danger' : ''}`} aria-live="polite">{datetimeConversion.error || '日期、日期时间或 ISO 8601'}</p>
             <ButtonToolbar><Button onClick={() => setDatetime(formatDatetime(Date.now(), zone))}>填入当前时间</Button><Button disabled={!datetime} onClick={() => setDatetime('')}>清空</Button></ButtonToolbar>
             <div className="timestamp-results">
               <CopyValue id="datetime-seconds-result" label="秒时间戳（s）" value={parsedDatetime !== null ? String(Math.floor(parsedDatetime / 1000)) : ''} />
@@ -99,7 +97,6 @@ export default function TimestampPage() {
           </Card.Body>
         </Card>
       </div>
-      <p className="timestamp-note ui-helper-text">当前本地时区为 {localZone}。Unix 时间戳本身不带时区；未注明时区的日期按所选时区解析，带 Z 或 ±HH:mm 的 ISO 日期使用自身时区。秒时间戳向下取整，毫秒时间戳保留完整精度。</p>
     </div>
   );
 }

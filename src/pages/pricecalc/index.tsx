@@ -81,7 +81,7 @@ export default function PriceCalcPage() {
       <Card>
         <Card.Body>
           <Card.Title>商品信息</Card.Title>
-          <p className="ui-helper-text">比较不同商品时，请统一净含量单位，例如都使用 g 或 mL。</p>
+          <p className="ui-helper-text">净含量需使用相同单位</p>
           {fields.map((field) => <Form.Group key={field.id}>
             <Form.Label htmlFor={field.id}>{field.label}</Form.Label>
             <Form.Control id={field.id} type="number" min={field.min} step={field.step} value={field.value} onChange={(event) => field.setValue(event.target.value)} aria-invalid={Boolean(field.error)} aria-describedby={field.error ? `${field.id}-error` : undefined} />
@@ -89,10 +89,10 @@ export default function PriceCalcPage() {
           </Form.Group>)}
           <Form.Group>
             <Form.Label htmlFor="price-result">单价（元 / 单位净含量）</Form.Label>
-            <Form.Control id="price-result" className="ui-result-field ui-result-field--single" value={unitPrice === null ? '' : unitPrice.toFixed(CALC_PREC)} placeholder="等待有效输入" readOnly />
+            <Form.Control id="price-result" className="ui-result-field ui-result-field--single" value={unitPrice === null ? '' : unitPrice.toFixed(CALC_PREC)} placeholder="—" readOnly />
             {raw !== null && unitPrice === null && <p className="ui-field-error" role="alert">数值超出可计算范围，请调整输入。</p>}
           </Form.Group>
-          <EditorActions editing={<Button disabled={!priceList.length} onClick={() => setClearConfirmOpen(true)}>清空记录</Button>}>
+          <EditorActions editing={priceList.length > 0 && <Button onClick={() => setClearConfirmOpen(true)}>清空记录</Button>}>
             <Button variant="primary" disabled={unitPrice === null} onClick={savePrice}>保存记录</Button>
           </EditorActions>
         </Card.Body>
@@ -100,10 +100,10 @@ export default function PriceCalcPage() {
       <Card>
         <Card.Body>
           <Card.Title>比价记录列表</Card.Title>
-          <Table>
+          <Table className="price-records">
             <thead><tr><th>总价</th><th>份数</th><th>净含量</th><th>单价</th><th aria-label="操作" /></tr></thead>
             <tbody>
-              {priceList.length === 0 && <tr><td colSpan={5} className="empty-records">还没有比价记录，填入商品信息后保存。</td></tr>}
+              {priceList.length === 0 && <tr><td colSpan={5} className="empty-records">暂无记录</td></tr>}
               {priceList.map((item, index) => <tr key={index}>
                 <td>{item.price}</td><td>{item.unitNum}</td><td>{item.netContent}</td>
                 <td className={item.unitPrice === minUnitPrice ? 'best-price' : undefined}>{item.unitPrice.toFixed(CALC_PREC)}{item.unitPrice === minUnitPrice && '（最便宜）'}</td>

@@ -18,11 +18,19 @@
 .generator-result-heading .ui-label { margin: 0; }
 .generator-result-heading > span { color: var(--ui-text-muted); font-size: .8125rem; }
 .generator-result .generator-result-text { background: var(--ui-surface-soft); color: var(--ui-text); line-height: 1.8; overflow-x: auto; }
-.generator-result-actions { justify-content: space-between; margin-top: 12px; }
+.generator-result-actions { margin-top: 12px; }
 @media (max-width: 540px) {
   .generator-settings, .generator-settings--string { grid-template-columns: 1fr; gap: 0; }
   .generator-characters label { min-height: 36px; }
 }
 @media (pointer: coarse) {
   .generator-characters label { min-height: 44px; }
+}
+
+@media (min-width: 1024px) {
+  .batch-generator { display: grid; grid-template-columns: minmax(240px, 32%) minmax(0, 1fr); gap: 28px; }
+  .generator-settings { grid-template-columns: 1fr; gap: 0; }
+  .generator-settings--uuid { flex-direction: column; gap: 16px; }
+  .generator-settings--uuid > *, .generator-settings--uuid .ui-form-group { width: 100%; }
+  .generator-result { min-width: 0; border: 0; margin: 0; padding: 0; }
 }

@@ -63,11 +63,9 @@ export default function AboutPage({ install, installed }: ReturnType<typeof useP
             <img src={__SITE__.icon} width="56" height="56" alt="" />
             <div>
                 <h2 id="about-project-title">{__SITE__.name}</h2>
-                <p>基于 React 与 Vite 开发的在线工具集合，提供文本处理、数据转换、图片处理与日常计算功能。</p>
+                <p>{tools.length} 个工具</p>
             </div>
-        </section>
 
-        <section className="about-section" aria-label="应用安装与更新">
             <div className="about-app-actions">
                 <Button variant="primary" disabled={installed || pending !== null} onClick={handleInstall}>
                     <ToolIcon name="download" />{installed ? '已安装' : pending === 'install' ? '安装中…' : '安装应用'}
@@ -76,13 +74,13 @@ export default function AboutPage({ install, installed }: ReturnType<typeof useP
                     <ToolIcon name="refresh" />{pending === 'update' ? '检查中…' : '检查更新'}
                 </Button>
             </div>
-            <p className="about-app-status" role="status">{status}</p>
         </section>
+        <p className="about-app-status" role="status">{status}</p>
 
         <section className="about-section" aria-labelledby="about-build-title">
             <h2 id="about-build-title">构建信息</h2>
             <dl className="about-facts">
-                <div><dt>工具数量</dt><dd>{tools.length}</dd></div>
+                <div><dt>技术栈</dt><dd>React + Vite</dd></div>
                 <div><dt>构建时间</dt><dd><time dateTime={buildTime.toISOString()}>{buildTimeText}</time></dd></div>
             </dl>
         </section>

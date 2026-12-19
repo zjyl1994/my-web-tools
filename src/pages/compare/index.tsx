@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { toast } from 'react-toastify';
 
 import { Button, ButtonGroup, ButtonToolbar } from '@/components/ui';
@@ -19,7 +19,16 @@ import './style.css';
 type CompareMode = 'text' | 'json';
 const STORAGE_KEY_PREFIX = 'textarea_history_';
 
+const narrow = window.matchMedia('(max-width: 700px)');
+function subscribeWidth(onChange: () => void) {
+  narrow.addEventListener('change', onChange);
+  return () => narrow.removeEventListener('change', onChange);
+}
+
 const ComparePage: React.FC = () => {
+  const stacked = useSyncExternalStore(subscribeWidth, () => narrow.matches);
+  const first = stacked ? '上方' : '左侧';
+  const second = stacked ? '下方' : '右侧';
   const { rows, textareaRef } = useTextareaResize<HTMLDivElement>('compare.merge', 22);
   const [mode, setMode] = useStoredState<CompareMode>('compare.mode', 'text', (value) => value === 'text' || value === 'json');
   const [ignoreBlankLines, setIgnoreBlankLines] = useStoredState('compare.ignore_blank_lines', false);
@@ -72,7 +81,7 @@ const ComparePage: React.FC = () => {
   );
   const invalidSides = mode !== 'json'
     ? ''
-    : [leftJson?.kind === 'invalid' && '左侧', rightJson?.kind === 'invalid' && '右侧'].filter(Boolean).join('、');
+    : [leftJson?.kind === 'invalid' && first, rightJson?.kind === 'invalid' && second].filter(Boolean).join('、');
   const displayDifferenceCount = rulesActive ? ruleDiff?.count ?? 0 : differenceCount;
 
   useEffect(() => () => {
@@ -113,8 +122,8 @@ const ComparePage: React.FC = () => {
         onLeftChange={setLeftValue}
         onRightChange={setRightValue}
         onDifferenceCountChange={setDifferenceCount}
-        leftTitle={mode === 'json' ? '左侧 JSON（原文）' : '左侧内容'}
-        rightTitle={mode === 'json' ? '右侧 JSON（原文）' : '右侧内容'}
+        leftTitle={first + (mode === 'json' ? ' JSON（原文）' : '内容')}
+        rightTitle={second + (mode === 'json' ? ' JSON（原文）' : '内容')}
         rows={rows}
         resizeRef={textareaRef}
         diffEnabled={!rulesActive}
@@ -174,9 +183,9 @@ const ComparePage: React.FC = () => {
           )}
 
           <ButtonGroup>
-            <Button variant="light" className="border" onClick={swapSides} disabled={!leftValue && !rightValue}>交换左右</Button>
-            <Button variant="light" className="border" onClick={() => setClearTarget('left')} disabled={!leftValue}>清空左侧</Button>
-            <Button variant="light" className="border" onClick={() => setClearTarget('right')} disabled={!rightValue}>清空右侧</Button>
+            <Button variant="light" className="border" onClick={swapSides} disabled={!leftValue && !rightValue}>{stacked ? '交换上下' : '交换左右'}</Button>
+            <Button variant="light" className="border" onClick={() => setClearTarget('left')} disabled={!leftValue}>清空{first}</Button>
+            <Button variant="light" className="border" onClick={() => setClearTarget('right')} disabled={!rightValue}>清空{second}</Button>
             <Button variant="light" className="border" onClick={copyDiff} disabled={displayDifferenceCount === 0}>
               {copiedDiff ? '已复制差异' : '复制差异'}
             </Button>
@@ -215,7 +224,7 @@ const ComparePage: React.FC = () => {
 
       <ConfirmDialog
         open={clearTarget !== null}
-        title={clearTarget === 'left' ? '清空左侧内容' : '清空右侧内容'}
+        title={`清空${clearTarget === 'left' ? first : second}内容`}
         message="清空后内容将从编辑区移除，且无法通过编辑器撤销。"
         confirmLabel="清空"
         onConfirm={clearSide}

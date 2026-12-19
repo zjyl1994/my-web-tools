@@ -19,7 +19,6 @@ export default function GeneratorResult({ value }: { value: string }) {
         rows={12}
         value={value}
         readOnly
-        placeholder="点击生成按钮后，结果将显示在这里"
         spellCheck={false}
         wrap="off"
         onSelect={(event) => {
@@ -27,13 +26,12 @@ export default function GeneratorResult({ value }: { value: string }) {
           setSelection({ value: text, text: text.slice(selectionStart, selectionEnd) });
         }}
       />
-      <div className="generator-result-actions">
+      {value && <div className="generator-result-actions">
         <ButtonToolbar>
-          <CopyButton text={value} label="复制全部" disabled={!value} />
+          <CopyButton text={value} label="复制全部" />
           <CopyButton text={selectedText} label="复制选中" disabled={!selectedText} />
         </ButtonToolbar>
-        <span className="ui-helper-text">可选中部分内容复制</span>
-      </div>
+      </div>}
     </div>
   );
 }

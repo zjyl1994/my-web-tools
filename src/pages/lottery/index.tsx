@@ -1,8 +1,8 @@
-import EditorActions from '@/components/ui/editor-actions';
+import ToolIcon from '@/components/layout/tool-icon';
 import { Button, Card, ListGroup } from '@/components/ui';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { showUndoToast } from '@/components/ui/undo-toast';
-import '@/components/layout/records.css';
+
 import './style.css';
 
 import { useBasic } from '@/hooks/use-basic';
@@ -45,33 +45,46 @@ const LotteryGen: React.FC = () => {
         });
     };
 
+    const saved = codeList.includes(value);
     return (
-        <div className="records-layout">
-            <Card className="mt-3">
+        <div className="lottery">
+            <Card>
                 <Card.Body>
-                    <Card.Title>随机选号</Card.Title>
-                    <Card.Text className="lottery-result font-monospace fs-5">{value}</Card.Text>
-                    <EditorActions editing={<>
-                        <Button onClick={saveCode}>收藏号码</Button>
-                        <Button disabled={!codeList.length} onClick={() => setClearConfirmOpen(true)}>清空收藏</Button>
-                    </>}>
+                    <div className="lottery-heading">
+                        <strong>{value.includes('+') ? '大乐透' : '六合彩'}</strong>
+                        <Button onClick={saveCode} disabled={saved}>
+                            <ToolIcon name={saved ? 'check' : 'star'} />{saved ? '已收藏' : '收藏号码'}
+                        </Button>
+                    </div>
+                    <output className="lottery-result" aria-label={value}>
+                        {value.split(' ').map((number, index) =>
+                            <span key={index} className={number === '+' ? 'lottery-plus' : undefined}>{index > 0 && ' '}{number}</span>
+                        )}
+                    </output>
+                    <div className="lottery-actions">
                         <Button variant="primary" onClick={action(superLottoGen)}>生成大乐透</Button>
                         <Button onClick={action(markSixGen)}>生成六合彩</Button>
-                    </EditorActions>
+                    </div>
                 </Card.Body>
             </Card>
-            <Card className="mt-3">
-                <Card.Header>已保存的号码</Card.Header>
-                <ListGroup variant="flush">
-                    {codeList.length === 0 && <ListGroup.Item className="empty-records">还没有收藏的号码，生成一组试试。</ListGroup.Item>}
-                    {codeList.map((item: string, index: number) =>
-                        <ListGroup.Item key={item} className="d-flex justify-content-between">
-                            <div>{item} </div>
-                            <button type="button" className="btn-close" aria-label={`删除号码 ${item}`} onClick={() => deleteCode(index)}></button>
-                        </ListGroup.Item>
-                    )}
-                </ListGroup>
-            </Card>
+            {codeList.length > 0 && (
+                <Card>
+                    <Card.Header>
+                        <div className="lottery-heading">
+                            <span>收藏号码 · {codeList.length} 组</span>
+                            <Button onClick={() => setClearConfirmOpen(true)}>清空收藏</Button>
+                        </div>
+                    </Card.Header>
+                    <ListGroup variant="flush">
+                        {codeList.map((item, index) =>
+                            <ListGroup.Item key={item} className="lottery-heading">
+                                <span className="font-monospace">{item}</span>
+                                <button type="button" className="btn-close" aria-label={`删除号码 ${item}`} onClick={() => deleteCode(index)} />
+                            </ListGroup.Item>
+                        )}
+                    </ListGroup>
+                </Card>
+            )}
 
             <ConfirmDialog
                 open={clearConfirmOpen}

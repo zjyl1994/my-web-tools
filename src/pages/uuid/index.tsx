@@ -42,7 +42,7 @@ export default function UuidPage() {
           </Form.Group>
           <Button type="submit" variant="primary">生成 UUID</Button>
         </div>
-        <p className="ui-helper-text">UUID v4 · 每次最多 {MAX_GENERATION_COUNT} 条</p>
+        <p className="ui-helper-text">每次最多 {MAX_GENERATION_COUNT} 条</p>
         {error && <p className="ui-field-error" role="alert">{error}</p>}
       </form>
       <GeneratorResult value={result} />

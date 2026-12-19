@@ -1,4 +1,8 @@
 const paths: Record<string, string> = {
+  grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  list: 'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11',
+  expand: 'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6',
+  collapse: 'M9 3v6H3 M21 9h-6V3 M15 21v-6h6 M3 15h6v6',
   download: 'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',
   refresh: 'M20 7a8 8 0 1 0 .5 9 M20 3v5h-5',
   search: 'M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z',
@@ -28,10 +32,15 @@ const paths: Record<string, string> = {
   star: 'M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.9L12 3Z',
   sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M4.93 19.07l1.41-1.41 M17.66 6.34l1.41-1.41',
   moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z',
-  auto: 'M4 5h16v12H4z M9 20h6 M12 17v3',
+  auto: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18Z',
   close: 'M6 6l12 12 M18 6L6 18',
 };
 
 export default function ToolIcon({ name, className }: { name: string; className?: string }) {
-  return <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] ?? paths.home} /></svg>;
+  return (
+    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={paths[name] ?? paths.home} />
+      {name === 'auto' && <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none" />}
+    </svg>
+  );
 }

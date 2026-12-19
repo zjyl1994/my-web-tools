@@ -10,11 +10,11 @@ export default function MobileDrawer({ onClose, children }: { onClose: () => voi
           <Dialog.Popup id="app-mobile-drawer" className="app-mobile-drawer">
             <div className="app-mobile-drawer__header">
               <Dialog.Title className="app-mobile-drawer__title">工具导航</Dialog.Title>
-              <Dialog.Close className="ui-close-button" aria-label="关闭工具导航" onClick={onClose}>
+              <Dialog.Close className="ui-close-button" aria-label="关闭工具导航">
                 <span aria-hidden="true">×</span>
               </Dialog.Close>
             </div>
-            <div className="app-mobile-drawer__body">{children}</div>
+            <div ref={node => node?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' })} className="app-mobile-drawer__body">{children}</div>
           </Dialog.Popup>
         </div>
       </Dialog.Portal>

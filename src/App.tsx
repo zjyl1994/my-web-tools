@@ -2,15 +2,16 @@ import { Component, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState
 import { Tooltip } from '@base-ui/react/tooltip';
 import { Routes, Route, Link, useLocation } from "react-router-dom";
 
+import { RedstoneBackground, RedstoneLogo } from '@/components/layout/redstone';
 import FrontPage from '@/pages/frontpage';
 import ToolIcon from '@/components/layout/tool-icon';
 import ToolNavItem from '@/components/layout/tool-nav-item';
 import ToolSearch from '@/components/layout/tool-search';
 import ActionError from '@/components/ui/action-error';
 import { useStoredList, useStoredState } from '@/hooks/use-stored-state';
-import { useTheme, type ThemePreference } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 import { usePwaInstall } from '@/hooks/use-pwa-install';
-import { getToolByPath, tools, toolGroups, type Tool } from '@/components/layout/tools';
+import { getToolByPath, tools, toolGroups } from '@/components/layout/tools';
 import { scheduleIdle } from '@/utils/idle';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -20,7 +21,6 @@ const MobileDrawer = lazy(loadMobileDrawer);
 const AboutPage = lazy(() => import('./pages/about'));
 
 const toolPages = new Map(tools.map((tool) => [tool.path, lazy(tool.page)]));
-const themeOrder: ThemePreference[] = ['system', 'light', 'dark'];
 const CHUNK_RELOAD_KEY = 'chunk-reload-at';
 
 const cn = (...values: Array<string | false | null | undefined>) => values.filter(Boolean).join(' ');
@@ -47,7 +47,7 @@ function PageSkeleton() {
   return (
     <div className="page-skeleton" role="status">
       <span className="app-visually-hidden">正在加载工具…</span>
-      <span className="page-skeleton__bar page-skeleton__bar--block" />
+      <span className="redstone-loader" aria-hidden="true" />
       <span className="page-skeleton__bar page-skeleton__bar--line-wide" />
       <span className="page-skeleton__bar page-skeleton__bar--line" />
     </div>
@@ -57,7 +57,7 @@ function PageSkeleton() {
 function NotFoundPage() {
   return (
     <section className="notfound-page">
-      <h2>页面未找到</h2>
+      <img src={__SITE__.icon} width="64" height="64" alt="" />
       <p className="ui-helper-text">链接可能已失效，或地址输入有误。</p>
       <Link className="ui-button ui-button--primary" to="/">返回工具总览</Link>
     </section>
@@ -112,40 +112,32 @@ function App() {
   const theme = useTheme();
   const [sidebarExpanded, setSidebarExpanded] = useStoredState('layout.sidebarExpanded', window.matchMedia('(min-width: 1181px)').matches);
   const [favoritePaths, setFavoritePaths] = useStoredList<string>('tools.favorites', decodeToolPath, true);
-  const [recentPaths, setRecentPaths] = useStoredList<string>('tools.recent', decodeToolPath, true);
   const [navOpenPath, setNavOpenPath] = useState<string | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
+  const sidebarRef = useRef<HTMLElement>(null);
   const navOpen = navOpenPath === pathname;
   const currentTool = getToolByPath(pathname);
+  const [focusPath, setFocusPath] = useState<string | null>(null);
+  const focused = focusPath === pathname;
   const isHome = pathname === '/';
   const isAbout = pathname === '/about';
-  const isKnownPath = isHome || isAbout || Boolean(currentTool);
-  const pageTitle = currentTool?.title ?? (isHome ? '工具总览' : isAbout ? '关于工具包' : '页面未找到');
-  const favoriteTools = favoritePaths
-    .map((path) => tools.find((tool) => tool.path === path))
-    .filter((tool): tool is Tool => Boolean(tool));
-  const recentTools = recentPaths
-    .map((path) => tools.find((tool) => tool.path === path))
-    .filter((tool): tool is Tool => Boolean(tool));
-  const sidebarRecentTools = recentTools.filter((tool) => !favoritePaths.includes(tool.path)).slice(0, 4);
+  const pageTitle = currentTool?.title ?? (isHome ? '工具总览' : isAbout ? '关于工具箱' : '页面未找到');
   const isFavorite = currentTool ? favoritePaths.includes(currentTool.path) : false;
-  const nextTheme = themeOrder[(themeOrder.indexOf(theme.preference) + 1) % themeOrder.length];
-  const themeLabel = theme.preference === 'system' ? '跟随系统' : theme.preference === 'light' ? '浅色' : '深色';
-  const themeIcon = theme.preference === 'system' ? 'auto' : theme.preference === 'light' ? 'sun' : 'moon';
+  const themeAction = theme.isDark ? '切换到浅色主题' : '切换到深色主题';
 
   useEffect(() => {
-    document.title = `${pageTitle} · ${__SITE__.name}`;
-  }, [pageTitle]);
+    if (!focused) return;
+    const exit = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) setFocusPath(null);
+    };
+    window.addEventListener('keydown', exit);
+    return () => window.removeEventListener('keydown', exit);
+  }, [focused]);
 
   useEffect(() => {
-    if (!currentTool) return;
-    setRecentPaths((previous) => (
-      previous[0] === currentTool.path
-        ? previous
-        : [currentTool.path, ...previous.filter((path) => path !== currentTool.path)].slice(0, 6)
-    ));
-  }, [currentTool, setRecentPaths]);
+    document.title = isHome ? __SITE__.name : `${pageTitle} · ${__SITE__.name}`;
+  }, [isHome, pageTitle]);
 
   useEffect(() => scheduleIdle(prefetchMobileDrawer, 2000), []);
 
@@ -154,70 +146,78 @@ function App() {
       return;
     }
     previousPath.current = pathname;
+    setFocusPath(null);
     window.scrollTo(0, 0);
     mainRef.current?.focus({ preventScroll: true });
   }, [pathname]);
 
-  const toggleFavorite = () => {
-    if (!currentTool) return;
+  useLayoutEffect(() => {
+    const nav = sidebarRef.current?.querySelector('nav');
+    if (!nav || focused) return;
+    const updateFade = () => {
+      nav.classList.toggle('can-scroll', nav.scrollTop + nav.clientHeight < nav.scrollHeight - 1);
+    };
+    const reveal = () => {
+      const link = nav.querySelector('.is-active');
+      if (link && nav.clientHeight) {
+        const item = link.getBoundingClientRect();
+        const frame = nav.getBoundingClientRect();
+        if (item.bottom > frame.bottom - 16) nav.scrollTop += item.bottom - frame.bottom + 16;
+        else if (item.top < frame.top) nav.scrollTop += item.top - frame.top - 8;
+      }
+      updateFade();
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(nav);
+    nav.addEventListener('scroll', updateFade);
+    return () => {
+      observer.disconnect();
+      nav.removeEventListener('scroll', updateFade);
+    };
+  }, [pathname, sidebarExpanded, focused]);
+
+  const toggleFavorite = (path: string) => {
     setFavoritePaths((previous) => (
-      previous.includes(currentTool.path)
-        ? previous.filter((path) => path !== currentTool.path)
-        : [...previous, currentTool.path]
+      previous.includes(path)
+        ? previous.filter((item) => item !== path)
+        : [...previous, path]
     ));
   };
 
-  const renderNavItems = (items: Tool[], disableTooltips: boolean) => items.map((tool) => (
-    <ToolNavItem key={tool.path} to={tool.path} label={tool.title} icon={tool.icon} expanded={disableTooltips} />
-  ));
-
-  const renderNavigation = (disableTooltips: boolean) => (
+  const renderNavigation = (expanded: boolean) => (
     <Tooltip.Provider delay={300}><nav className="tool-navigation" aria-label="工具导航">
-      <ToolNavItem to="/" label="工具总览" icon="home" expanded={disableTooltips} />
-      {favoriteTools.length > 0 && (
-        <div className="tool-nav-group" role="group" aria-label="收藏">
-          <div className="tool-nav-group-label" aria-hidden="true">收藏</div>
-          {renderNavItems(favoriteTools, disableTooltips)}
-        </div>
-      )}
-      {sidebarRecentTools.length > 0 && (
-        <div className="tool-nav-group" role="group" aria-label="最近使用">
-          <div className="tool-nav-group-label" aria-hidden="true">最近使用</div>
-          {renderNavItems(sidebarRecentTools, disableTooltips)}
-        </div>
-      )}
+      <ToolNavItem to="/" label="工具总览" icon="home" expanded={expanded} />
       {toolGroups.map((group) => (
         <div className="tool-nav-group" role="group" aria-label={group} key={group}>
           <div className="tool-nav-group-label" aria-hidden="true">{group}</div>
           {tools.filter((tool) => tool.group === group).map((tool) => (
-            <ToolNavItem key={tool.path} to={tool.path} label={tool.title} icon={tool.icon} expanded={disableTooltips} />
+            <ToolNavItem key={tool.path} to={tool.path} label={tool.title} icon={tool.icon} expanded={expanded} />
           ))}
         </div>
       ))}
       <div className="tool-nav-group">
-        <ToolNavItem to="/about" label="关于工具包" icon="info" expanded={disableTooltips} />
+        <ToolNavItem to="/about" label="关于工具箱" icon="info" expanded={expanded} />
       </div>
     </nav></Tooltip.Provider>
   );
 
   return (
     <>
+      {!focused && <RedstoneBackground />}
       <a className="app-skip-link" href="#main-content">跳转到内容</a>
       <header className="app-shell-header">
         <div className="app-shell-header-row">
-          <Link className="app-brand" to="/">
-            <img src={__SITE__.icon} width="28" height="28" alt="" />
-            <span title={__SITE__.name}>{__SITE__.name}</span>
-          </Link>
+          <RedstoneLogo />
           <ToolSearch />
           <button
             type="button"
             className="app-theme-toggle"
-            aria-label={`切换主题，当前：${themeLabel}`}
-            title={`主题：${themeLabel}（点击切换）`}
-            onClick={() => theme.setPreference(nextTheme)}
+            aria-label={themeAction}
+            title={themeAction}
+            onClick={theme.toggle}
           >
-            <ToolIcon name={themeIcon} />
+            <ToolIcon name={theme.isDark ? 'moon' : 'sun'} />
           </button>
           <button
             type="button"
@@ -243,8 +243,9 @@ function App() {
           </MobileDrawer>
         </Suspense>
       )}
-      <div className={cn('app-layout', sidebarExpanded && 'is-sidebar-expanded')}>
-        <aside id="app-desktop-sidebar" className="app-sidebar">
+      <div className={cn('app-layout', focused && 'is-focused', sidebarExpanded && 'is-sidebar-expanded')}>
+        <aside ref={sidebarRef} id="app-desktop-sidebar" className="app-sidebar">
+          {renderNavigation(sidebarExpanded)}
           <button
             type="button"
             className="app-sidebar-toggle"
@@ -253,9 +254,8 @@ function App() {
             aria-expanded={sidebarExpanded}
             onClick={() => setSidebarExpanded((expanded) => !expanded)}
           >
-            <ToolIcon name="sidebar" /><span>{sidebarExpanded ? '收起导航' : '展开导航'}</span>
+            <ToolIcon name="sidebar" />
           </button>
-          {renderNavigation(sidebarExpanded)}
         </aside>
         <main id="main-content" ref={mainRef} className="app-shell-content" tabIndex={-1}>
           <div className={cn(
@@ -263,11 +263,14 @@ function App() {
             isHome && 'page-shell--home',
             currentTool && `page-shell--${currentTool.layout}`,
             isAbout && 'page-shell--about',
+            ['/kcal', '/pricecalc'].includes(pathname) && 'page-shell--compact',
+            pathname === '/lottery' && 'page-shell--narrow',
           )}>
             {!isHome && (
               <div className="page-heading">
                 <div className="page-heading__title-row">
-                  <h1>{isKnownPath ? pageTitle : '页面未找到'}</h1>
+                  {currentTool && <span className="tool-badge" data-group={currentTool.group}><ToolIcon name={currentTool.icon} /></span>}
+                  <h1>{pageTitle}</h1>
                   {currentTool && (
                     <button
                       type="button"
@@ -275,13 +278,19 @@ function App() {
                       aria-pressed={isFavorite}
                       aria-label={isFavorite ? `取消收藏${currentTool.title}` : `收藏${currentTool.title}`}
                       title={isFavorite ? '取消收藏' : '收藏工具'}
-                      onClick={toggleFavorite}
+                      onClick={() => toggleFavorite(currentTool.path)}
                     >
                       <ToolIcon name="star" />
                     </button>
                   )}
+                  {currentTool?.layout === 'editor' && (
+                    <button type="button" className="page-favorite-button focus-toggle" aria-pressed={focused}
+                      title={focused ? '退出专注模式 (Esc)' : '专注模式'} aria-label={focused ? '退出专注模式' : '专注模式'}
+                      onClick={() => setFocusPath(focused ? null : pathname)}>
+                      <ToolIcon name={focused ? 'collapse' : 'expand'} />
+                    </button>
+                  )}
                 </div>
-                {currentTool?.description && <p className="page-heading__description">{currentTool.description}</p>}
               </div>
             )}
             <div className={cn('page-workspace', currentTool && `page-workspace--${currentTool.layout}`, isAbout && 'page-workspace--about')}>
@@ -291,9 +300,7 @@ function App() {
                     <Route path="/" element={(
                       <FrontPage
                         favorites={favoritePaths}
-                        recent={recentPaths}
-                        onClearRecent={() => setRecentPaths([])}
-                        onRemoveFavorite={(path) => setFavoritePaths((previous) => previous.filter((item) => item !== path))}
+                        onToggleFavorite={toggleFavorite}
                       />
                     )} />
                     {tools.map((tool) => {

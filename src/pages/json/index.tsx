@@ -51,7 +51,6 @@ const JsonPage: React.FC = () => {
                 ]} />
             </EditorActions>
 
-            <div className="ui-helper-text mt-3">智能修复可尝试 Base64 解码、Gzip 解压、提取 JSON 和修复引号。</div>
         </>
     )
 }

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Annotation, Compartment, EditorState, StateEffect } from '@codemirror/state';
-import { EditorView, lineNumbers, placeholder as editorPlaceholder } from '@codemirror/view';
+import { EditorView, lineNumbers } from '@codemirror/view';
 
 const externalChangeAnnotation = Annotation.define<boolean>();
 
@@ -18,10 +18,9 @@ type CodeEditorProps = {
   language?: 'plain' | 'json';
   enableLanguageHighlight?: boolean;
   enableLanguageFolding?: boolean;
-  readOnly?: boolean;
 };
 
-export const CodeEditor = ({
+const CodeEditor = ({
   ariaLabel = '编辑内容',
   value,
   onChange,
@@ -33,7 +32,6 @@ export const CodeEditor = ({
   language = 'plain',
   enableLanguageHighlight = false,
   enableLanguageFolding = false,
-  readOnly = false,
 }: CodeEditorProps) => {
   const shellRef = React.useRef<HTMLDivElement | null>(null);
   const editorHostRef = React.useRef<HTMLDivElement | null>(null);
@@ -51,9 +49,6 @@ export const CodeEditor = ({
   const extensions = React.useMemo(() => {
     const next = [
       lineNumbers(),
-      editorPlaceholder('输入或粘贴需要处理的内容…'),
-      EditorState.readOnly.of(readOnly),
-      EditorView.editable.of(!readOnly),
       EditorView.contentAttributes.of({ spellcheck: spellCheck ? 'true' : 'false', 'aria-label': ariaLabel }),
       languageCompartment.of([]),
       EditorView.updateListener.of((update) => {
@@ -68,7 +63,7 @@ export const CodeEditor = ({
     }
 
     return next;
-  }, [ariaLabel, languageCompartment, lineWrapping, onChange, readOnly, spellCheck]);
+  }, [ariaLabel, languageCompartment, lineWrapping, onChange, spellCheck]);
 
   const initialEditor = React.useRef({ value, extensions });
   const skippedInitialReconfigure = React.useRef(false);
@@ -154,7 +149,7 @@ export const CodeEditor = ({
   return (
     <div
       ref={setShellNode}
-      className={cn('ui-code-editor-shell', 'textarea-font', readOnly && 'is-readonly', className)}
+      className={cn('ui-code-editor-shell', 'textarea-font', className)}
       style={{ height: `${rows * 1.5}rem` }}
     >
       <div ref={editorHostRef} className="ui-code-editor" />

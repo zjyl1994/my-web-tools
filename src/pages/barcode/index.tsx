@@ -1,5 +1,4 @@
 import ControlGroup from '@/components/ui/control-group';
-import EditorActions from '@/components/ui/editor-actions';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import QRCode from 'qrcode';
@@ -31,15 +30,15 @@ type QRTemplateState = {
     email: { to: string; subject: string; body: string };
 };
 
-const templateOptions: Array<{ value: QRTemplate | 'batch'; label: string; helper: string }> = [
-    { value: 'text', label: '文本', helper: '适合普通文本、口令和短消息。' },
-    { value: 'batch', label: '批量', helper: '输入全部文本，按行或段落自动批量生成二维码。' },
-    { value: 'url', label: '网址', helper: '扫码后直接打开网页或应用落地页。' },
-    { value: 'wifi', label: 'WiFi', helper: '扫码加入无线网络。' },
-    { value: 'vcard', label: '名片', helper: '生成联系人名片二维码，便于通讯录导入。' },
-    { value: 'phone', label: '电话', helper: '扫码后直接拨打电话。' },
-    { value: 'sms', label: '短信', helper: '扫码后预填号码和短信内容。' },
-    { value: 'email', label: '邮件', helper: '扫码后预填收件人、主题和正文。' },
+const templateOptions: Array<{ value: QRTemplate | 'batch'; label: string }> = [
+    { value: 'text', label: '文本' },
+    { value: 'batch', label: '批量' },
+    { value: 'url', label: '网址' },
+    { value: 'wifi', label: 'WiFi' },
+    { value: 'vcard', label: '名片' },
+    { value: 'phone', label: '电话' },
+    { value: 'sms', label: '短信' },
+    { value: 'email', label: '邮件' },
 ];
 
 const defaultTemplateState: QRTemplateState = {
@@ -72,16 +71,10 @@ const BarcodePage: React.FC = () => {
     const [imageDataUrl, setImageDataUrl] = useState('');
     const [svgMarkup, setSvgMarkup] = useState('');
 
-    const templateHelper = useMemo(
-        () => templateOptions.find((item) => item.value === template)?.helper ?? '',
-        [template],
-    );
-
     const payload = useMemo(() => template === 'batch' ? '' : buildPayload(template, templateState), [template, templateState]);
     const request = useMemo(() => ({ payload, width, errorLevel }), [payload, width, errorLevel]);
     const [activeRequest, setActiveRequest] = useState<typeof request | null>(null);
-    const waiting = !!payload.trim() && activeRequest !== request;
-    const loading = waiting || rendering;
+    const loading = activeRequest !== request || rendering;
 
     useEffect(() => {
         let cancelled = false;
@@ -129,7 +122,7 @@ const BarcodePage: React.FC = () => {
             }
         };
 
-        const timer = setTimeout(renderCode, 800);
+        const timer = setTimeout(renderCode, 250);
 
         return () => {
             cancelled = true;
@@ -191,7 +184,6 @@ const BarcodePage: React.FC = () => {
                             value={current.text.content}
                             onChange={(e) => updateTemplateField('text', 'content', e.target.value)}
                             className="scrollable-textarea textarea-font"
-                            placeholder="输入文本内容"
                         />
                     </Form.Group>
                 );
@@ -423,6 +415,10 @@ const BarcodePage: React.FC = () => {
     const templateSelector = (
         <Form.Group>
             <div className="ui-label" id="qrcode-template-label">模板</div>
+            <select className="ui-control barcode-template-select" value={template} aria-labelledby="qrcode-template-label"
+                onChange={event => setTemplate(event.target.value as QRTemplate | 'batch')}>
+                {templateOptions.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+            </select>
             <div className="barcode-kind-switcher" role="group" aria-labelledby="qrcode-template-label">
                 {templateOptions.map((item) => (
                     <button
@@ -436,40 +432,42 @@ const BarcodePage: React.FC = () => {
                     </button>
                 ))}
             </div>
-            <div className="barcode-helper-text">{templateHelper}</div>
         </Form.Group>
     );
     const settings = (
-        <div className="barcode-grid">
-            <Form.Group>
-                <ControlGroup label="目标宽度" htmlFor="barcode-field-21" suffix="px" suffixId="barcode-width-unit">
-                    <Form.Control id="barcode-field-21"
-                        inputMode="numeric"
-                        value={width}
-                        onChange={(e) => setWidth(e.target.value.replace(/[^\d]/g, ''))}
-                        onBlur={() => setWidth(String(getSafeWidth(width)))}
-                        placeholder="360"
-                        aria-describedby="barcode-width-unit barcode-width-help"
-                    />
-                </ControlGroup>
-                <div id="barcode-width-help" className="barcode-helper-text">宽度范围 {MIN_QR_WIDTH}–{MAX_QR_WIDTH} px</div>
-            </Form.Group>
+        <details className="barcode-settings">
+            <summary>尺寸与纠错</summary>
+            <div className="barcode-grid">
+                <Form.Group>
+                    <ControlGroup label="目标宽度" htmlFor="barcode-field-21" suffix="px" suffixId="barcode-width-unit">
+                        <Form.Control id="barcode-field-21"
+                            inputMode="numeric"
+                            value={width}
+                            onChange={(e) => setWidth(e.target.value.replace(/[^\d]/g, ''))}
+                            onBlur={() => setWidth(String(getSafeWidth(width)))}
+                            placeholder="360"
+                            aria-describedby="barcode-width-unit barcode-width-help"
+                        />
+                    </ControlGroup>
+                    <div id="barcode-width-help" className="barcode-helper-text">宽度范围 {MIN_QR_WIDTH}–{MAX_QR_WIDTH} px</div>
+                </Form.Group>
 
-            <Form.Group>
-                <ControlGroup label="纠错等级" htmlFor="barcode-field-22">
-                    <select id="barcode-field-22"
-                        className="ui-control"
-                        value={errorLevel}
-                        onChange={(e) => setErrorLevel(e.target.value as QRErrorLevel)}
-                    >
-                        <option value="L">L</option>
-                        <option value="M">M</option>
-                        <option value="Q">Q</option>
-                        <option value="H">H</option>
-                    </select>
-                </ControlGroup>
-            </Form.Group>
-        </div>
+                <Form.Group>
+                    <ControlGroup label="纠错等级" htmlFor="barcode-field-22">
+                        <select id="barcode-field-22"
+                            className="ui-control"
+                            value={errorLevel}
+                            onChange={(e) => setErrorLevel(e.target.value as QRErrorLevel)}
+                        >
+                            <option value="L">L</option>
+                            <option value="M">M</option>
+                            <option value="Q">Q</option>
+                            <option value="H">H</option>
+                        </select>
+                    </ControlGroup>
+                </Form.Group>
+            </div>
+        </details>
     );
 
     if (template === 'batch') {
@@ -488,25 +486,17 @@ const BarcodePage: React.FC = () => {
 
                         {settings}
 
-                        <Form.Group>
-                            <Form.Label htmlFor="barcode-field-23">编码内容</Form.Label>
-                            <Form.Control id="barcode-field-23"
-                                as="textarea"
-                                rows={6}
-                                readOnly
-                                spellCheck={false}
-                                value={payload}
-                                className="scrollable-textarea textarea-font"
-                            />
-                        </Form.Group>
-
-                        <EditorActions editing={<>
-                            <CopyButton text={payload} label="复制内容" disabled={!payload.trim()} />
+                        {template !== 'text' && (
+                            <details className="barcode-settings">
+                                <summary>编码内容</summary>
+                                <Form.Control as="textarea" aria-label="编码内容" rows={4} readOnly
+                                    spellCheck={false} value={payload} className="scrollable-textarea textarea-font" />
+                            </details>
+                        )}
+                        <div className="barcode-actions">
                             <Button onClick={resetCurrentTemplate}>重置模板</Button>
-                        </>}>
-                            <Button variant="primary" onClick={downloadPng} disabled={loading || !imageDataUrl}>下载 PNG</Button>
-                            <Button onClick={downloadSvg} disabled={loading || !svgMarkup}>下载 SVG</Button>
-                        </EditorActions>
+                            {payload.trim() && <CopyButton text={payload} label="复制内容" />}
+                        </div>
                     </Card.Body>
                 </Card>
 
@@ -514,13 +504,16 @@ const BarcodePage: React.FC = () => {
                     <Card.Header>预览</Card.Header>
                     <Card.Body>
                         <div className="barcode-preview-shell">
-                            {svgMarkup ? <div className="barcode-preview-svg" dangerouslySetInnerHTML={{ __html: svgMarkup }} /> : null}
+                            {!loading && svgMarkup ? <div className="barcode-preview-svg" dangerouslySetInnerHTML={{ __html: svgMarkup }} /> : null}
                         </div>
-                        <div className="barcode-status-row">
-                            <span>{waiting ? '等待输入完成…' : loading ? '正在生成…' : `当前模板：${templateOptions.find((item) => item.value === template)?.label}`}</span>
-                            <span>SVG 预览 + PNG/SVG 下载</span>
-                        </div>
-                        {renderError ? <div className="barcode-error-text">{renderError}</div> : null}
+                        {!loading && imageDataUrl && svgMarkup && (
+                            <div className="barcode-actions barcode-downloads">
+                                <Button variant="primary" onClick={downloadPng}>下载 PNG</Button>
+                                <Button onClick={downloadSvg}>下载 SVG</Button>
+                            </div>
+                        )}
+                        {loading && payload.trim() && <div className="barcode-status-row" role="status">生成中…</div>}
+                        {!loading && renderError ? <div className="barcode-error-text" role="alert">{renderError}</div> : null}
                     </Card.Body>
                 </Card>
             </div>

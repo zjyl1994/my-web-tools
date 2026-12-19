@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/site-icons/favicon-16.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#f7f8fa" />
+  <meta name="theme-color" content="#f6f7f9" />
   <title></title>
   <script>
     (() => {
@@ -19,7 +19,7 @@
           || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', dark ? '#11161f' : '#f7f8fa');
+        if (meta) meta.setAttribute('content', dark ? '#18191b' : '#f6f7f9');
       } catch {
         document.documentElement.dataset.theme = 'light';
       }

@@ -1,21 +1,24 @@
 :root {
   --ui-font-monospace: "SFMono-Regular", Consolas, "Liberation Mono", "Microsoft YaHei", monospace;
   color-scheme: light;
-  --ui-background: #f7f8fa;
+  --ui-background: #f6f7f9;
+  --ui-pattern-dot: rgb(123 141 168 / 21%);
   --ui-surface: #ffffff;
   --ui-surface-strong: #ffffff;
   --ui-surface-soft: #f5f6f8;
   --ui-hover: #eceef2;
   --ui-border: #e3e6eb;
-  --ui-border-strong: #b7bec9;
-  --ui-control-border: #7d8ca2;
-  --ui-control-border-hover: #5f6672;
-  --ui-text: #202632;
-  --ui-text-muted: #667080;
-  --ui-accent: #3159c7;
-  --ui-accent-soft: #edf2ff;
+  --ui-border-strong: #c4c4c8;
+  --ui-control-border: #919195;
+  --ui-control-border-hover: #616165;
+  --ui-text: #202124;
+  --ui-text-muted: #626975;
+  --ui-accent: #c53b32;
+  --ui-star: #b87300;
+  --ui-success: #08735d;
+  --ui-accent-soft: #ffebe8;
   --ui-on-accent: #ffffff;
-  --ui-accent-hover: #264aa9;
+  --ui-accent-hover: #a42a24;
   --ui-syntax-key: #0f766e;
   --ui-syntax-string: #1d4ed8;
   --ui-syntax-number: #b45309;
@@ -29,13 +32,12 @@
   --ui-danger: #b42335;
   --ui-danger-soft: #fff1f2;
   --ui-danger-border: #c26e7c;
-  --ui-radius: 10px;
-  --ui-radius-control: 6px;
+  --ui-radius: 14px;
+  --ui-radius-control: 8px;
   --ui-radius-dialog: 12px;
   --ui-radius-pill: 999px;
   --ui-shadow: 0 2px 4px rgba(20, 30, 50, 0.025);
   --ui-button-row-gap: 0.5rem;
-  --ui-pattern-dot: rgb(123 141 168 / 32%);
 }
 
 *,
@@ -62,7 +64,7 @@ textarea {
   gap: 0.35rem;
   min-height: 2.4rem;
   padding: 0.5rem 0.85rem;
-  border: 1px solid var(--ui-control-border);
+  border: 1px solid var(--ui-border-strong);
   border-radius: var(--ui-radius-control);
   background: var(--ui-surface-strong);
   color: var(--ui-text);
@@ -234,8 +236,8 @@ textarea.ui-control {
 .ui-result-value {
   padding: 12px 16px;
   border-color: transparent;
-  background: var(--ui-accent-soft);
-  color: var(--ui-accent);
+  background: var(--ui-surface-soft);
+  color: var(--ui-text);
   font-size: 1.5rem;
   font-weight: 600;
 }
@@ -264,9 +266,6 @@ textarea.ui-control {
   line-height: 1.5;
 }
 
-.ui-code-editor-shell.is-readonly {
-  resize: none;
-}
 
 .ui-code-editor {
   height: 100%;
@@ -275,7 +274,8 @@ textarea.ui-control {
 .ui-code-editor .cm-editor {
   height: 100%;
   border: 1px solid var(--ui-control-border);
-  border-radius: 0;
+  border-radius: var(--ui-radius-control);
+  overflow: hidden;
   background: var(--ui-surface-strong);
   color: var(--ui-text);
   transition:
@@ -293,10 +293,6 @@ textarea.ui-control {
   border-color: var(--ui-accent);
 }
 
-.ui-code-editor-shell.is-readonly .cm-editor {
-  background: var(--ui-surface-soft);
-  color: var(--ui-text);
-}
 
 .ui-code-editor .cm-scroller {
   overflow: auto;
@@ -893,26 +889,29 @@ select.ui-control { font: inherit; font-size: .875rem; }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ui-background: #11161f;
-  --ui-surface: #1b2230;
-  --ui-surface-strong: #1b2230;
-  --ui-surface-soft: #222c3b;
-  --ui-hover: #2b384a;
-  --ui-border: #3c485b;
-  --ui-border-strong: #7d8ca2;
-  --ui-text: #edf1f7;
-  --ui-text-muted: #b2bed0;
-  --ui-accent: #a4bfff;
-  --ui-accent-soft: #2b3b5d;
-  --ui-accent-hover: #bfd2ff;
-  --ui-on-accent: #111b30;
+  --ui-background: #18191b;
+  --ui-pattern-dot: rgb(190 196 210 / 10%);
+  --ui-surface: #222326;
+  --ui-surface-strong: #222326;
+  --ui-surface-soft: #2b2c30;
+  --ui-hover: #35363a;
+  --ui-border: #414247;
+  --ui-border-strong: #59595f;
+  --ui-text: #ecedef;
+  --ui-text-muted: #b9bbc3;
+  --ui-accent: #ff8075;
+  --ui-star: #ffc452;
+  --ui-success: #6bdabb;
+  --ui-accent-soft: #492926;
+  --ui-accent-hover: #ffa69e;
+  --ui-on-accent: #241411;
   --ui-danger: #ffb3bc;
   --ui-danger-soft: #442832;
   --ui-danger-border: #b06b77;
-  --ui-control-border: #7d8ca2;
-  --ui-control-border-hover: #96a3b5;
+  --ui-control-border: #69696e;
+  --ui-control-border-hover: #a6a6aa;
   --ui-syntax-key: #7cdecc;
-  --ui-syntax-string: #a4bfff;
+  --ui-syntax-string: #ff8075;
   --ui-syntax-number: #f7c38d;
   --ui-syntax-literal: #d4b4ff;
   --ui-checker-base: #1f2937;
@@ -937,3 +936,11 @@ select.ui-control { font: inherit; font-size: .875rem; }
   .btn-close, .ui-close-button { min-width: 44px; min-height: 44px; }
   input[type="range"] { min-height: 44px; }
 }
+
+.ui-button.is-copied:not(:disabled) {
+  color: var(--ui-success);
+  border-color: currentColor;
+  background: var(--ui-surface-strong);
+}
+.ui-control:focus-visible:not([aria-invalid="true"]) { border-color: var(--ui-accent); }
+.editor-actions-edit:empty { display: none; }

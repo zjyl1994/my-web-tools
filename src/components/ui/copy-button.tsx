@@ -29,7 +29,7 @@ export default function CopyButton({
 
   return (
     <>
-      <Button className={className} variant={variant} disabled={disabled} onClick={copy}
+      <Button className={[className, copied && 'is-copied'].filter(Boolean).join(' ')} variant={variant} disabled={disabled} onClick={copy}
         aria-label={accessibleName} title={iconOnly ? accessibleName : undefined}>
         {iconOnly ? <ToolIcon name={copied ? 'check' : 'copy'} /> : (copied ? copiedLabel : label)}
       </Button>

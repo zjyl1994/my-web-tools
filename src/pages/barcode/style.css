@@ -239,3 +239,30 @@
 @media (pointer: coarse) {
     .barcode-kind-switcher__item, .barcode-checkbox { min-height: 44px; }
 }
+
+.barcode-settings { border-top: 1px solid var(--ui-border); }
+.barcode-settings summary { cursor: pointer; padding: 10px 0; font-size: .875rem; }
+.barcode-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.barcode-downloads { justify-content: center; margin-top: 16px; }
+@media (max-width: 800px) {
+    .barcode-page__panel #barcode-field-1 { min-height: 5rem; height: 5rem; }
+    .barcode-preview-svg svg { max-height: 240px; }
+}
+
+.barcode-template-select { display: none; }
+@media (max-width: 700px) {
+    .barcode-kind-switcher, .barcode-page__layout .ui-card__header { display: none; }
+    .barcode-template-select { display: block; }
+    .barcode-page .ui-form-group:has(.barcode-template-select) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+    }
+    .barcode-page #qrcode-template-label { margin: 0; }
+    .barcode-page__layout .ui-form-group { margin-bottom: 10px; }
+    .barcode-page__layout .ui-card__body { padding: 12px; }
+    .barcode-preview-shell { min-height: 226px; padding: 8px; }
+    .barcode-preview-svg svg { max-height: 210px; }
+    .barcode-downloads { margin-top: 10px; }
+}

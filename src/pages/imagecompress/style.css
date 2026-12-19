@@ -37,3 +37,7 @@
 @media (pointer: coarse) {
   .image-compress-footer label { min-height: 44px; }
 }
+
+.image-compress-preview:has(.image-compress-empty) { border: 0; border-radius: var(--ui-radius); }
+.image-compress-empty { min-height: clamp(180px, 36vh, 360px); }
+.image-compress-error { padding-inline: 16px; }

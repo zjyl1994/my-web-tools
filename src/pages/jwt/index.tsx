@@ -171,17 +171,16 @@ const JwtPage = () => {
             </Form.Group>
 
             <Form.Group className="mb-3">
-                <Form.Label htmlFor="jwt-field-2">JWT Token</Form.Label>
+                <Form.Label htmlFor="jwt-field-2">JWT</Form.Label>
                 <Form.Control id="jwt-field-2"
                     as="textarea"
                     rows={5}
                     value={token}
-                    placeholder="输入密钥后自动生成 JWT"
                     readOnly
                     className="ui-result-field"
                 />
             </Form.Group>
-            <CopyButton text={token} label="复制 JWT" variant="primary" disabled={!token} />
+            {token && <CopyButton text={token} label="复制 JWT" variant="primary" />}
         </>
     )
 }

@@ -132,7 +132,6 @@ export default function BatchQRCode({ templateSelector, settings, width, errorLe
                             value={content}
                             onChange={(event) => setContent(event.target.value)}
                             className="scrollable-textarea textarea-font"
-                            placeholder="输入或粘贴全部内容，按所选切割方式自动生成二维码"
                         />
                     </Form.Group>
                     <Form.Group>
@@ -144,7 +143,7 @@ export default function BatchQRCode({ templateSelector, settings, width, errorLe
                             </select>
                         </ControlGroup>
                         <div className="barcode-helper-text">
-                            {splitMode === 'line' ? '每个非空行生成一个二维码。' : '一个或多个空白行分隔段落，保留段落内的换行。'}
+                            {splitMode === 'line' ? '每行一个，忽略空行' : '空行分段，保留段内换行'}
                         </div>
                         {truncated && <p className="ui-field-error" role="alert">内容共 {total} 项，单次最多生成 {MAX_BATCH_ITEMS} 个，已截取前 {parts.length} 项，请分批处理。</p>}
                     </Form.Group>
@@ -160,14 +159,14 @@ export default function BatchQRCode({ templateSelector, settings, width, errorLe
                             {results.some((item) => item.error) ? ' · 部分生成失败' : ''}
                         </span>
                     </span>
-                    <Button onClick={downloadAll} disabled={loading || packing || !results.some((item) => item.url)}
+                    {results.some(item => item.url) && <Button onClick={downloadAll} disabled={loading || packing}
                         title="将所有成功生成的 PNG 按顺序打包下载">
                         <ToolIcon name="download" />
                         {packing ? '正在打包…' : '下载全部 ZIP'}
-                    </Button>
+                    </Button>}
                 </Card.Header>
                 <Card.Body>
-                    {!parts.length ? <div className="empty-records">输入文本后，将在这里按顺序预览二维码。</div> : null}
+                    {!parts.length ? <div className="empty-records">暂无二维码</div> : null}
                     <div className="barcode-batch-grid">
                         {results.map((item) => (
                             <div key={item.number} className="barcode-batch-item">

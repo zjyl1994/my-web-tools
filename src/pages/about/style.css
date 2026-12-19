@@ -1,10 +1,11 @@
 .about-page { max-width: 100%; margin: 0; }
-.about-overview { display: flex; align-items: flex-start; gap: 18px; }
+.about-overview { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .about-overview img { flex-shrink: 0; border-radius: 12px; }
 .about-page h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; line-height: 1.5; }
-.about-overview h2 { font-size: 1.25rem; margin-bottom: 6px; }
+.about-overview > div:first-of-type { margin-right: auto; }
+.about-overview h2 { font-size: 1.25rem; margin-bottom: 2px; }
 .about-overview p { margin: 0; color: var(--ui-text-muted); font-size: .875rem; line-height: 1.8; }
-.about-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--ui-border); }
+.about-section { margin-top: 18px; padding-top: 24px; border-top: 1px solid var(--ui-border); }
 .about-facts { margin: 0; font-size: .875rem; line-height: 1.8; }
 .about-facts > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 16px; padding: 8px 0; }
 .about-facts dt { color: var(--ui-text-muted); font-weight: 400; }
@@ -13,7 +14,7 @@
 .about-app-actions svg { width: 16px; height: 16px; }
 .about-app-status { margin: 8px 0 0; color: var(--ui-text-muted); font-size: .8125rem; line-height: 1.65; }
 .about-app-status:empty { margin: 0; }
-.about-footer { margin-top: 28px; color: var(--ui-text-muted); font-size: .8125rem; line-height: 1.8; }
+.about-footer { margin-top: 18px; color: var(--ui-text-muted); font-size: .8125rem; line-height: 1.8; }
 @media (max-width: 600px) {
     .about-overview { gap: 12px; }
     .about-overview img { width: 40px; height: 40px; }

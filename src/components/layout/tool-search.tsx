@@ -2,6 +2,8 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import ToolIcon from './tool-icon';
 import { scheduleIdle } from '@/utils/idle';
 
+const shortcut = /Mac|iPhone|iPad|iPod/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
+
 const loadSearchDialog = () => import('./tool-search-dialog');
 const SearchDialog = lazy(loadSearchDialog);
 
@@ -44,13 +46,13 @@ export default function ToolSearch() {
       className="tool-search-trigger"
       aria-label="搜索工具"
       aria-keyshortcuts="Control+K Meta+K /"
-      title="搜索工具（Ctrl / ⌘ K 或 /）"
+      title={`搜索工具（${shortcut} 或 /）`}
       onMouseEnter={prefetchSearchDialog}
       onFocus={prefetchSearchDialog}
       onPointerDown={prefetchSearchDialog}
       onClick={() => { prefetchSearchDialog(); setOpen(true); }}
     >
-      <ToolIcon name="search" /><span>搜索工具</span><kbd>Ctrl / ⌘ K</kbd>
+      <ToolIcon name="search" /><span>搜索工具</span><kbd>{shortcut}</kbd>
     </button>
     {open && (
       <Suspense fallback={<span className="app-visually-hidden" role="status">正在加载搜索…</span>}>
